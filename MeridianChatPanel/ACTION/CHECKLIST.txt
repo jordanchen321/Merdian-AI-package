@@ -1,0 +1,38 @@
+Meridian chatbot — developer setup
+================================================================================
+Project root = folder with app/ and MeridianChatPanel/. Package code is in MeridianChatPanel/.
+
+Frontend + backend (same process)
+---------------------------------
+Meridian uses Next.js App Router: the UI and `app/meridian-stream/route.ts` run inside ONE Node
+process started by:
+
+  npm run dev
+
+There is no separate API server to launch. Chat POSTs go to `MERIDIAN_STREAM_API_PATH`
+(default `/meridian-stream`) on that same origin — keep `streamApi` aligned with your route folder name.
+
+Stopping the dev server (Ctrl+C in the terminal running `npm run dev`) stops both UI and chat API.
+Closing only the browser tab does NOT stop the server.
+
+Setup checklist
+---------------
+
+1. MeridianChatPanel/ACTION/env.local.example
+   Copy to project root as `.env.local`. Set OPENAI_API_KEY.
+
+2. MeridianChatPanel/ACTION/system-prompt.txt
+   Edit the assistant personality / rules. Tool catalog is appended at runtime.
+
+3. MeridianChatPanel/ACTION/void_tools.ts
+   Client / void tools — definitions and browser effects (same file).
+
+4. MeridianChatPanel/ACTION/return_tools.ts
+   Server tools with execute — return data to the model.
+
+5. MeridianChatPanel/ACTION/MeridianChatPanel.example.tsx
+   Full copy-paste setup for app/, next.config, tailwind, etc.
+
+Run from project root: npm install && npm run dev
+
+Restart npm run dev after changes.
