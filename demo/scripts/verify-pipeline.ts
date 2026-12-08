@@ -1,0 +1,240 @@
+import * as React from 'react'
+import { isValidElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+
+import { ANTHROPIC_VERSION, CLAUDE_ENDPOINT, callClaude } from '../pipeline/claude'
+import { demoDataset } from '../pipeline/data/demoDataset'
+import { describeDataset } from '../pipeline/describeDataset'
+import { generateUiTree } from '../pipeline/generateUiTree'
+import { brokenPlan, mockPlans } from '../pipeline/mockPlanner'
+import { COMPONENT_NAMES } from '../pipeline/registry'
+import { renderUiTree } from '../pipeline/render'
+import { isRecord, resolveDataPath } from '../pipeline/resolveDataPath'
+import { buildSkillsPrompt } from '../pipeline/skills/buildSkillsPrompt'
+import { validateUiTree } from '../pipeline/validate'
+
+type Check = () => string | null | Promise<string | null>
+
+// Next compiles the components with the automatic JSX runtime; tsx uses the classic
+// one, which looks up `React` by name at render time.
+Object.assign(globalThis, { React })
+
+/** A string each tree can only show once its dataPath resolved against the dataset. */
+const RENDERED_VALUE: Record<string, string> = {
+  viewer: 'A reluctant spy becomes the architect of a rebellion.',
+  family: 'A new current pulls Moana past the edge of every chart she has drawn.',
+  live: 'Monday Night Football, Week 14',
+  playback: 'Game console',
+  signups: 'Percy Jackson S3',
+  regions: 'Middle East and Africa',
+}
+
+const PATH_CASES: readonly { path: string; value?: unknown; reasonHas?: string }[] = [
+  { path: 'telemetry.subscribers.totalM', value: 184.6 },
+  { path: 'app.name', value: 'Meridian+' },
+  { path: 'rails.live[0].title', value: 'Monday Night Football, Week 14' },
+  { path: '$.telemetry.regions[2].netAddsK', value: 720 },
+  { path: 'telemetry.subscribers.subscriberTotal', reasonHas: 'subscriberTotal' },
+  { path: 'telemetry.regions[9].region', reasonHas: 'past the end' },
+]
+
+const CHECKS: readonly (readonly [string, Check])[] = [
+  ['every mock tree validates and renders its data', checkMockTrees],
+  ['the broken tree trips all three passes', checkBrokenTree],
+  ['resolveDataPath walks keys, indices and misses', checkResolveDataPath],
+  ['describeDataset lists only paths that resolve', checkDescribeDataset],
+  ['buildSkillsPrompt carries every registry component', checkSkillsPrompt],
+  ['the Claude request body is built correctly', checkClaudeRequest],
+  ['one repair call fixes a tree that failed validation', checkRepairCall],
+]
+
+function checkMockTrees(): string | null {
+  for (const [name, plan] of Object.entries(mockPlans)) {
+    const expected = RENDERED_VALUE[name]
+    if (expected === undefined) return `${name} has no expected rendered value in this script`
+
+    const validated = validateUiTree(plan.tree, demoDataset)
+    if (!validated.ok) {
+      return `${name} failed validation: ${validated.issues.map((issue) => `${issue.nodePath} ${issue.message}`).join(' | ')}`
+    }
+    const element = renderUiTree(validated.tree, demoDataset)
+    if (!isValidElement(element)) return `${name} rendered no React element`
+    const markup = renderToStaticMarkup(element)
+    if (!markup.includes(expected)) return `${name} markup is missing \`${expected}\`, so no dataPath reached the DOM`
+    if (plan.assistantMessage.trim() === '') return `${name} has no assistant sentence`
+  }
+  return null
+}
+
+function checkBrokenTree(): string | null {
+  const validated = validateUiTree(brokenPlan.tree, demoDataset)
+  if (validated.ok) return 'the broken tree validated'
+  for (const stage of ['shape', 'props', 'binding'] as const) {
+    if (!validated.issues.some((issue) => issue.stage === stage)) {
+      return `no ${stage} issue; got ${validated.issues.map((issue) => issue.stage).join(', ')}`
+    }
+  }
+  const unlocated = validated.issues.find((issue) => !issue.nodePath.startsWith('root'))
+  return unlocated === undefined ? null : `issue has no node path: ${unlocated.message}`
+}
+
+function checkResolveDataPath(): string | null {
+  for (const expectation of PATH_CASES) {
+    const resolved = resolveDataPath(demoDataset, expectation.path)
+    if (expectation.reasonHas !== undefined) {
+      if (resolved.ok) return `\`${expectation.path}\` resolved but should not have`
+      if (!resolved.reason.includes(expectation.reasonHas)) {
+        return `\`${expectation.path}\` gave the wrong reason: ${resolved.reason}`
+      }
+      continue
+    }
+    if (!resolved.ok) return `\`${expectation.path}\` did not resolve: ${resolved.reason}`
+    if (resolved.value !== expectation.value) {
+      return `\`${expectation.path}\` gave ${String(resolved.value)}, expected ${String(expectation.value)}`
+    }
+  }
+  return null
+}
+
+function checkDescribeDataset(): string | null {
+  const catalog = describeDataset(demoDataset)
+  if (!catalog.includes('telemetry.subscribers.totalM')) return 'the catalog is missing telemetry.subscribers.totalM'
+  if (catalog.includes('telemetry.subscribers.subscriberTotal')) {
+    return 'the catalog lists telemetry.subscribers.subscriberTotal, which does not exist'
+  }
+
+  for (const line of catalog.split('\n')) {
+    const path = line.split(' ')[0] ?? ''
+    const resolved = resolveDataPath(demoDataset, path)
+    if (!resolved.ok) return `the catalog lists \`${path}\`, which does not resolve: ${resolved.reason}`
+  }
+  return null
+}
+
+function checkSkillsPrompt(): string | null {
+  const prompt = buildSkillsPrompt(demoDataset)
+  const missing = COMPONENT_NAMES.filter((name) => !prompt.includes(`\`${name}\``))
+  if (missing.length > 0) return `the prompt never names ${missing.join(', ')}`
+  if (!prompt.includes('telemetry.subscribers.totalM')) return 'the prompt carries no dataset catalog'
+  if (!prompt.includes('Hard rules')) return 'the prompt carries no handwritten rules'
+  return null
+}
+
+async function checkClaudeRequest(): Promise<string | null> {
+  const realFetch = globalThis.fetch
+  const realKey = process.env.ANTHROPIC_API_KEY
+  const realModel = process.env.ANTHROPIC_MODEL
+  const seen: { url: string; init: RequestInit | undefined }[] = []
+
+  process.env.ANTHROPIC_API_KEY = 'verify-script-placeholder'
+  process.env.ANTHROPIC_MODEL = 'claude-sonnet-5-5'
+  globalThis.fetch = async (url, init) => {
+    seen.push({ url: String(url), init })
+    const text = ['```json', JSON.stringify(mockPlans.viewer.tree), '```'].join('\n')
+    return new Response(JSON.stringify({ content: [{ type: 'text', text }] }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    })
+  }
+
+  try {
+    const answer = await callClaude({
+      data: demoDataset,
+      messages: [{ role: 'user', content: 'how is playback holding up' }],
+    })
+    if (!answer.ok) return `the call failed: ${answer.error}`
+    if (seen.length !== 1) return `expected one request, saw ${seen.length}`
+
+    const call = seen[0]
+    if (call === undefined) return 'no request was recorded'
+    if (call.url !== CLAUDE_ENDPOINT) return `posted to ${call.url}`
+    const init = call.init
+    if (init === undefined) return 'the request carried no init'
+    if (init.method !== 'POST') return `used method ${String(init.method)}`
+
+    const headers = new Headers(init.headers)
+    if (headers.get('x-api-key') !== 'verify-script-placeholder') return 'x-api-key is missing'
+    if (headers.get('anthropic-version') !== ANTHROPIC_VERSION) return 'anthropic-version is missing'
+    if (headers.get('content-type') !== 'application/json') return 'content-type is missing'
+
+    const body: unknown = typeof init.body === 'string' ? JSON.parse(init.body) : null
+    if (!isRecord(body)) return 'the body is not a JSON object'
+    const sent = body
+    if (sent.model !== 'claude-sonnet-5-5') return `sent model ${String(sent.model)}`
+    if (sent.max_tokens !== 4000) return `sent max_tokens ${String(sent.max_tokens)}`
+    if (!Array.isArray(sent.messages) || sent.messages.length !== 1) return 'the body carries no single user message'
+
+    const system = typeof sent.system === 'string' ? sent.system : ''
+    const missing = COMPONENT_NAMES.filter((name) => !system.includes(`\`${name}\``))
+    if (missing.length > 0) return `the system prompt never names ${missing.join(', ')}`
+    if (!system.includes('telemetry.subscribers.totalM')) return 'the system prompt carries no dataset catalog'
+
+    const fenced = validateUiTree(answer.json, demoDataset)
+    return fenced.ok ? null : 'the fenced answer did not parse back into a valid tree'
+  } finally {
+    globalThis.fetch = realFetch
+    restore('ANTHROPIC_API_KEY', realKey)
+    restore('ANTHROPIC_MODEL', realModel)
+  }
+}
+
+async function checkRepairCall(): Promise<string | null> {
+  const realFetch = globalThis.fetch
+  const realKey = process.env.ANTHROPIC_API_KEY
+  const answers = [brokenPlan.tree, mockPlans.playback.tree]
+  const sent: string[] = []
+
+  process.env.ANTHROPIC_API_KEY = 'verify-script-placeholder'
+  globalThis.fetch = async (_url, init) => {
+    sent.push(typeof init?.body === 'string' ? init.body : '')
+    const tree = answers[Math.min(sent.length - 1, answers.length - 1)]
+    return new Response(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(tree) }] }), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    })
+  }
+
+  try {
+    const result = await generateUiTree({ request: 'how is playback holding up', data: demoDataset })
+    if (sent.length !== 2) return `expected exactly two model calls, saw ${sent.length}`
+    if (!result.ok) return `the repaired tree still failed: ${result.issues.length} issues`
+    if (!result.repaired) return 'repaired stayed false after a repair fixed the tree'
+    if (result.source !== 'claude') return `source was ${result.source}`
+
+    const body: unknown = JSON.parse(sent[1] ?? '{}')
+    if (!isRecord(body) || !Array.isArray(body.messages)) return 'the repair call sent no messages'
+    const roles = body.messages.map((turn) => (isRecord(turn) ? String(turn.role) : '?')).join(' ')
+    if (roles !== 'user assistant user') return `the repair turns were ${roles}`
+    const repairText = JSON.stringify(body.messages)
+    if (!repairText.includes('telemetry.subscribers.subscriberTotal')) {
+      return 'the repair call never names the binding issue'
+    }
+    if (!repairText.includes('gauge')) return 'the repair call never sends back the previous tree'
+    return null
+  } finally {
+    globalThis.fetch = realFetch
+    restore('ANTHROPIC_API_KEY', realKey)
+  }
+}
+
+function restore(name: string, value: string | undefined): void {
+  if (value === undefined) delete process.env[name]
+  else process.env[name] = value
+}
+
+async function main(): Promise<void> {
+  let failed = 0
+  for (const [name, check] of CHECKS) {
+    const failure = await check()
+    if (failure === null) {
+      console.log(`PASS  ${name}`)
+    } else {
+      failed += 1
+      console.log(`FAIL  ${name} — ${failure}`)
+    }
+  }
+  console.log(`\n${CHECKS.length} checks, ${failed} failed`)
+  process.exitCode = failed === 0 ? 0 : 1
+}
+
+void main()
