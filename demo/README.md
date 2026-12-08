@@ -4,8 +4,7 @@ A streaming home screen that is rendered from a component registry, plus a chat 
 generates a new screen for that same registry. Built as interview preparation for a Disney
 Entertainment and ESPN Product and Technology software engineering internship.
 
-The catalog and the telemetry in this demo are synthetic. The project is unaffiliated with any
-company, and no real metrics appear in it.
+The catalog in this demo is synthetic. The project is unaffiliated with any company.
 
 ## Why this shape
 
@@ -26,7 +25,7 @@ The browse screen and an assistant answer travel the same path. Only the source 
 | A component chosen per node from the registry | [pipeline/registry.tsx](pipeline/registry.tsx) |
 | Each node's binding followed to the real data | [pipeline/resolveDataPath.ts](pipeline/resolveDataPath.ts) |
 | A React element tree returned | [pipeline/render.tsx](pipeline/render.tsx) |
-| React diffs it and writes only what changed | the Telemetry tick control on the page |
+| React diffs it and writes only what changed | the Advance playback control on the page |
 
 Validation runs three passes and reports every issue with the node it came from.
 
@@ -97,5 +96,6 @@ is stored in this repo. Live fixtures have no key art of their own, so those thr
 licensed Wikimedia Commons sport photograph under `public/art`. [public/art/CREDITS.md](public/art/CREDITS.md) names the source of every image,
 and rerunning the script with a title id re-rolls just that card.
 
-The Telemetry tick control changes the data without calling the model. The same tree re-renders,
-React keeps the elements whose props did not change, and the numbers that moved flash once.
+The Advance playback control changes the data without calling the model. The same tree
+re-renders, React keeps the elements whose props did not change, and the progress bars that
+moved flash once.

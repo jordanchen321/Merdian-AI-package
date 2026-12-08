@@ -1,22 +1,15 @@
 import { z } from 'zod'
 
-import { BarChart } from './components/BarChart'
 import { Badge } from './components/Badge'
 import { Hero } from './components/Hero'
 import { Callout } from './components/Callout'
 import { Card } from './components/Card'
 import { Compare } from './components/Compare'
 import { DataList } from './components/DataList'
-import { DataTable } from './components/DataTable'
 import { Divider } from './components/Divider'
-import { Donut } from './components/Donut'
 import { Grid } from './components/Grid'
 import { Heading } from './components/Heading'
-import { KeyValue } from './components/KeyValue'
-import { Leaderboard } from './components/Leaderboard'
-import { Metric } from './components/Metric'
 import { PosterTile } from './components/PosterTile'
-import { Progress } from './components/Progress'
 import { Rail } from './components/Rail'
 import { RatingNote } from './components/RatingNote'
 import { Schedule } from './components/Schedule'
@@ -24,7 +17,6 @@ import { Spotlight } from './components/Spotlight'
 import { Stack } from './components/Stack'
 import { Text } from './components/Text'
 import { TimeBudget } from './components/TimeBudget'
-import { TrendLine } from './components/TrendLine'
 import { defineContent, defineData, defineLayout, type NodeRegistry } from './types'
 
 const tone = z.enum(['neutral', 'positive', 'warning', 'critical', 'accent'])
@@ -141,38 +133,7 @@ export const registry = {
     Component: PosterTile,
   }),
 
-  metric: defineData({
-    doc: 'One headline number or short string read from the dataset.',
-    propsHint: "{ label: string, format?: 'currency' | 'number' | 'percent' | 'text', unit?: string, hint?: string }",
-    props: z.object({
-      label: z.string().min(1),
-      format: z.enum(['currency', 'number', 'percent', 'text']).default('number'),
-      unit: z.string().optional(),
-      hint: z.string().optional(),
-    }),
-    data: scalar,
-    Component: Metric,
-  }),
 
-  table: defineData({
-    doc: 'Rows from an array in the dataset. Name every column you want shown.',
-    propsHint:
-      "{ columns: [{ key: string, label: string, format?: 'currency' | 'number' | 'percent' | 'text' | 'badge' }], limit?: number }",
-    props: z.object({
-      columns: z
-        .array(
-          z.object({
-            key: z.string().min(1),
-            label: z.string().min(1),
-            format: z.enum(['currency', 'number', 'percent', 'text', 'badge']).default('text'),
-          })
-        )
-        .min(1),
-      limit: z.number().int().positive().optional(),
-    }),
-    data: z.array(row),
-    Component: DataTable,
-  }),
 
   list: defineData({
     doc: 'Bulleted list from an array in the dataset. Set `field` when the array holds objects.',
@@ -186,39 +147,8 @@ export const registry = {
     Component: DataList,
   }),
 
-  barChart: defineData({
-    doc: 'Horizontal bars comparing one numeric field across rows of an array.',
-    propsHint:
-      "{ labelKey: string, valueKey: string, compareKey?: string, format?: 'currency' | 'number' | 'percent' }",
-    props: z.object({
-      labelKey: z.string().min(1),
-      valueKey: z.string().min(1),
-      compareKey: z.string().optional(),
-      format: z.enum(['currency', 'number', 'percent']).default('number'),
-    }),
-    data: z.array(row),
-    Component: BarChart,
-  }),
 
-  keyValue: defineData({
-    doc: 'Every field of one object in the dataset, as label and value pairs.',
-    propsHint: '{ omit?: string[] }',
-    props: z.object({ omit: z.array(z.string()).default([]) }),
-    data: row,
-    Component: KeyValue,
-  }),
 
-  progress: defineData({
-    doc: 'One number drawn against a target. The dataPath supplies the current value.',
-    propsHint: "{ label: string, max: number, format?: 'currency' | 'number' }",
-    props: z.object({
-      label: z.string().min(1),
-      max: z.number().positive(),
-      format: z.enum(['currency', 'number']).default('number'),
-    }),
-    data: z.number(),
-    Component: Progress,
-  }),
   spotlight: defineData({
     doc: 'An editorial feature for one title: wide artwork beside a reason, the logline and a play control. Use it to explain a single recommendation, where a hero would only announce one.',
     propsHint: '{ reason?: string, ctaLabel?: string }',
@@ -259,44 +189,8 @@ export const registry = {
     Component: RatingNote,
   }),
 
-  trendLine: defineData({
-    doc: 'One numeric field across an ordered array, drawn as a line with the change since the first point. Use for anything over time; barChart cannot show a direction.',
-    propsHint: "{ labelKey: string, valueKey: string, label?: string, format?: 'currency' | 'number' | 'percent' }",
-    props: z.object({
-      labelKey: z.string().min(1),
-      valueKey: z.string().min(1),
-      label: z.string().optional(),
-      format: z.enum(['currency', 'number', 'percent']).default('number'),
-    }),
-    data: z.array(row),
-    Component: TrendLine,
-  }),
 
-  leaderboard: defineData({
-    doc: 'Rows ranked by one numeric field, highest first, numbered with the leader highlighted. Use when the question asks which ones lead, not how they all compare.',
-    propsHint: "{ labelKey: string, valueKey: string, limit?: number, format?: 'currency' | 'number' | 'percent' }",
-    props: z.object({
-      labelKey: z.string().min(1),
-      valueKey: z.string().min(1),
-      limit: z.number().int().positive().max(20).default(5),
-      format: z.enum(['currency', 'number', 'percent']).default('number'),
-    }),
-    data: z.array(row),
-    Component: Leaderboard,
-  }),
 
-  donut: defineData({
-    doc: 'One numeric field as a share of its own total, as a ring with a legend and percentages. Use for composition, such as how a total splits across regions or platforms.',
-    propsHint: "{ labelKey: string, valueKey: string, label?: string, format?: 'currency' | 'number' | 'percent' }",
-    props: z.object({
-      labelKey: z.string().min(1),
-      valueKey: z.string().min(1),
-      label: z.string().optional(),
-      format: z.enum(['currency', 'number', 'percent']).default('number'),
-    }),
-    data: z.array(row),
-    Component: Donut,
-  }),
 } satisfies NodeRegistry
 
 export type ComponentName = keyof typeof registry

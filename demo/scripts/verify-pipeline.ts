@@ -25,18 +25,15 @@ const RENDERED_VALUE: Record<string, string> = {
   comedy: 'Only Murders in the Building',
   family: 'A blue heeler puppy turns an ordinary afternoon into an adventure.',
   live: 'Monday Night Football, Week 14',
-  playback: 'Game console',
-  signups: 'Percy Jackson S3',
-  regions: 'Middle East and Africa',
 }
 
 const PATH_CASES: readonly { path: string; value?: unknown; reasonHas?: string }[] = [
-  { path: 'telemetry.subscribers.totalM', value: 184.6 },
+  { path: 'featured.title', value: 'Andor' },
   { path: 'app.name', value: 'Meridian+' },
   { path: 'rails.live[0].title', value: 'Monday Night Football, Week 14' },
-  { path: '$.telemetry.regions[2].netAddsK', value: 720 },
-  { path: 'telemetry.subscribers.subscriberTotal', reasonHas: 'subscriberTotal' },
-  { path: 'telemetry.regions[9].region', reasonHas: 'past the end' },
+  { path: '$.rails.family[1].rating', value: 'TV-G' },
+  { path: 'featured.subscriberTotal', reasonHas: 'subscriberTotal' },
+  { path: 'rails.family[9].title', reasonHas: 'past the end' },
 ]
 
 const CHECKS: readonly (readonly [string, Check])[] = [
@@ -195,24 +192,7 @@ const SAMPLES: Record<ComponentName, Sample> = {
   hero: { dataPath: 'featured', props: { eyebrow: 'Featured' }, expect: 'Andor' },
   rail: { dataPath: 'rails.trending', props: { label: 'Trending' }, expect: 'Trending' },
   posterTile: { dataPath: 'catalog[0]', expect: 'Andor' },
-  metric: { dataPath: 'telemetry.subscribers.totalM', props: { label: 'Subscribers' }, expect: '184.6' },
-  table: {
-    dataPath: 'telemetry.regions',
-    props: { columns: [{ key: 'region', label: 'Region' }] },
-    expect: 'Region',
-  },
-  list: { dataPath: 'telemetry.titles', props: { titleKey: 'title' }, expect: 'Percy Jackson' },
-  barChart: {
-    dataPath: 'telemetry.regions',
-    props: { labelKey: 'region', valueKey: 'netAddsK' },
-    expect: 'Europe',
-  },
-  keyValue: { dataPath: 'telemetry.engagement', expect: 'Daily Active Users' },
-  progress: {
-    dataPath: 'telemetry.subscribers.totalM',
-    props: { label: 'Toward target', max: 200 },
-    expect: 'Toward target',
-  },
+  list: { dataPath: 'rails.trending', props: { field: 'title' }, expect: 'Andor' },
   spotlight: { dataPath: 'catalog[0]', props: { reason: 'Because you finished' }, expect: 'Because you finished' },
   timeBudget: {
     pick: ['bluey', 'bear-s5'],
@@ -222,21 +202,6 @@ const SAMPLES: Record<ComponentName, Sample> = {
   compare: { pick: ['bluey', 'shogun'], props: { label: 'Side by side' }, expect: 'Side by side' },
   schedule: { dataPath: 'rails.live', props: { label: 'Tonight' }, expect: 'Tonight' },
   ratingNote: { dataPath: 'catalog[3]', props: { note: 'Gentle throughout.' }, expect: 'Gentle throughout.' },
-  trendLine: {
-    dataPath: 'telemetry.subscriberTrend',
-    props: { labelKey: 'month', valueKey: 'netAddsK', label: 'Net adds' },
-    expect: 'Net adds',
-  },
-  leaderboard: {
-    dataPath: 'telemetry.titles',
-    props: { labelKey: 'title', valueKey: 'hoursStreamedM', limit: 3 },
-    expect: 'Andor S3',
-  },
-  donut: {
-    dataPath: 'telemetry.regions',
-    props: { labelKey: 'region', valueKey: 'subscribersM', label: 'Share by region' },
-    expect: 'Share by region',
-  },
 }
 
 function sampleNode(name: ComponentName, sample: Sample): unknown {
@@ -309,9 +274,9 @@ function checkScreens(): string | null {
 
 function checkDescribeDataset(): string | null {
   const catalog = describeDataset(demoDataset)
-  if (!catalog.includes('telemetry.subscribers.totalM')) return 'the catalog is missing telemetry.subscribers.totalM'
-  if (catalog.includes('telemetry.subscribers.subscriberTotal')) {
-    return 'the catalog lists telemetry.subscribers.subscriberTotal, which does not exist'
+  if (!catalog.includes('featured.title')) return 'the catalog is missing featured.title'
+  if (catalog.includes('featured.subscriberTotal')) {
+    return 'the catalog lists featured.subscriberTotal, which does not exist'
   }
 
   for (const line of catalog.split('\n')) {
@@ -326,7 +291,7 @@ function checkSkillsPrompt(): string | null {
   const prompt = buildSkillsPrompt(demoDataset)
   const missing = COMPONENT_NAMES.filter((name) => !prompt.includes(`\`${name}\``))
   if (missing.length > 0) return `the prompt never names ${missing.join(', ')}`
-  if (!prompt.includes('telemetry.subscribers.totalM')) return 'the prompt carries no dataset catalog'
+  if (!prompt.includes('featured.title')) return 'the prompt carries no dataset catalog'
   if (!prompt.includes('Hard rules')) return 'the prompt carries no handwritten rules'
   if (!prompt.includes('Title catalog')) return 'the prompt carries no title catalog, so pick has no ids'
   for (const title of demoDataset.catalog) {
@@ -382,7 +347,7 @@ async function checkClaudeRequest(): Promise<string | null> {
     const system = typeof sent.system === 'string' ? sent.system : ''
     const missing = COMPONENT_NAMES.filter((name) => !system.includes(`\`${name}\``))
     if (missing.length > 0) return `the system prompt never names ${missing.join(', ')}`
-    if (!system.includes('telemetry.subscribers.totalM')) return 'the system prompt carries no dataset catalog'
+    if (!system.includes('featured.title')) return 'the system prompt carries no dataset catalog'
 
     const fenced = validateUiTree(answer.json, demoDataset)
     return fenced.ok ? null : 'the fenced answer did not parse back into a valid tree'
@@ -396,7 +361,7 @@ async function checkClaudeRequest(): Promise<string | null> {
 async function checkRepairCall(): Promise<string | null> {
   const realFetch = globalThis.fetch
   const realKey = process.env.ANTHROPIC_API_KEY
-  const answers = [brokenPlan.tree, mockPlans.playback.tree]
+  const answers = [brokenPlan.tree, mockPlans.live.tree]
   const sent: string[] = []
 
   process.env.ANTHROPIC_API_KEY = 'verify-script-placeholder'
@@ -421,7 +386,7 @@ async function checkRepairCall(): Promise<string | null> {
     const roles = body.messages.map((turn) => (isRecord(turn) ? String(turn.role) : '?')).join(' ')
     if (roles !== 'user assistant user') return `the repair turns were ${roles}`
     const repairText = JSON.stringify(body.messages)
-    if (!repairText.includes('telemetry.subscribers.subscriberTotal')) {
+    if (!repairText.includes('featured.subscriberTotal')) {
       return 'the repair call never names the binding issue'
     }
     if (!repairText.includes('gauge')) return 'the repair call never sends back the previous tree'

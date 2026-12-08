@@ -23,7 +23,7 @@ async function main() {
     await page.waitForTimeout(600)
     await page.screenshot({ path: `${OUT}/02-answer.png`, fullPage: false })
 
-    await page.getByRole('button', { name: /telemetry tick/i }).click()
+    await page.getByRole('button', { name: /advance playback/i }).click()
     await page.waitForTimeout(600)
     await page.screenshot({ path: `${OUT}/03-tick.png`, fullPage: false })
 

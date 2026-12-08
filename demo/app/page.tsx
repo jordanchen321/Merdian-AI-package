@@ -11,7 +11,7 @@ import { createTurn, requestUi, responseOf, type ClientTiming, type Turn } from 
 import type { ScreenId } from '@/pipeline/screens'
 
 import {
-  applyTelemetryTick,
+  advancePlayback,
   demoDataset,
   type DemoDataset,
 } from '@/pipeline/data/demoDataset'
@@ -59,8 +59,8 @@ export default function Page() {
     setSearchSeq((seq) => seq + 1)
   }, [])
 
-  function telemetryTick() {
-    setDataset((current) => applyTelemetryTick(current))
+  function advance() {
+    setDataset((current) => advancePlayback(current))
     setTickCount((count) => count + 1)
     setAction((prev) => ({ kind: 'refresh', seq: prev.seq + 1 }))
   }
@@ -105,9 +105,9 @@ export default function Page() {
                     {source === 'claude' ? 'tree from Claude' : 'tree from offline mock'}
                   </span>
                 )}
-                <button type="button" onClick={telemetryTick} className={OVERLAY_BUTTON}>
+                <button type="button" onClick={advance} className={OVERLAY_BUTTON}>
                   <RefreshCw className="h-3 w-3" />
-                  Telemetry tick{tickCount > 0 ? ` · ${tickCount}` : ''}
+                  Advance playback{tickCount > 0 ? ` · ${tickCount}` : ''}
                 </button>
                 <button
                   type="button"

@@ -1,10 +1,4 @@
 import { catalogTitles, continueWatching, titlesIn, type CatalogTitle } from './catalog'
-import {
-  applyTelemetryTick as tickTelemetry,
-  streamingDataset,
-  type StreamingDataset,
-} from './streamingDataset'
-
 export type DemoDataset = {
   app: {
     name: string
@@ -21,7 +15,6 @@ export type DemoDataset = {
     originals: CatalogTitle[]
   }
   catalog: CatalogTitle[]
-  telemetry: StreamingDataset
 }
 
 function featuredTitle(): CatalogTitle {
@@ -34,8 +27,8 @@ export const demoDataset: DemoDataset = {
   app: {
     name: 'Meridian+',
     profile: 'Jordan',
-    quarter: streamingDataset.platform.quarter,
-    dataNote: 'Synthetic catalog and telemetry for a portfolio demo. Unaffiliated with any company.',
+    quarter: 'Q4 FY26',
+    dataNote: 'A synthetic catalog for a portfolio demo. Unaffiliated with any company.',
   },
   featured: featuredTitle(),
   rails: {
@@ -46,12 +39,14 @@ export const demoDataset: DemoDataset = {
     originals: titlesIn('originals'),
   },
   catalog: catalogTitles,
-  telemetry: streamingDataset,
 }
 
 const PROGRESS_STEP = 4
 
-export function applyTelemetryTick(current: DemoDataset): DemoDataset {
+// Watching moves the progress bars on the continue-watching row and nothing else, which
+// is the point: the renderer rebuilds the tree, React compares it to the page, and only
+// those bars change in the DOM.
+export function advancePlayback(current: DemoDataset): DemoDataset {
   return {
     ...current,
     rails: {
@@ -61,6 +56,5 @@ export function applyTelemetryTick(current: DemoDataset): DemoDataset {
         progressPct: Math.min(100, (title.progressPct ?? 0) + PROGRESS_STEP),
       })),
     },
-    telemetry: tickTelemetry(current.telemetry),
   }
 }
