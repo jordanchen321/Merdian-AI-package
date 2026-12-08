@@ -59,6 +59,26 @@ const STEPS: readonly Step[] = [
     },
   },
   {
+    name: 'A rail arrow pages the row and retires at the end',
+    run: async (page) => {
+      await clickNav(page, 'Home')
+      const row = page.locator('section:has(> h3:text-is("Trending now")) div[class*="overflow-x-auto"]')
+      await row.waitFor({ state: 'visible', timeout: TIMEOUT })
+      const before = await row.evaluate((node) => node.scrollLeft)
+
+      const right = page.getByRole('button', { name: 'Scroll Trending now right' })
+      if ((await right.count()) === 0) return 'the row never offered a right arrow'
+      await right.click()
+      await page.waitForTimeout(600)
+
+      const after = await row.evaluate((node) => node.scrollLeft)
+      if (after <= before) return `the row did not move (scrollLeft stayed ${after})`
+
+      const left = page.getByRole('button', { name: 'Scroll Trending now left' })
+      return (await left.count()) > 0 ? null : 'no left arrow appeared after scrolling away from the start'
+    },
+  },
+  {
     name: 'Ask Meridian closes and reopens the assistant',
     run: async (page) => {
       const dock = page.getByRole('heading', { name: 'Ask Meridian' })

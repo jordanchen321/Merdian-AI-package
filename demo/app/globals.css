@@ -23,15 +23,34 @@ body {
 
 body {
   background-color: var(--bg);
-  background-image: radial-gradient(120% 80% at 50% 0%, #0d1830 0%, #040714 55%);
-  background-attachment: fixed;
   color: var(--text);
   -webkit-font-smoothing: antialiased;
+}
+
+/* A fixed background-attachment repaints the whole gradient on every scroll frame, which
+   is what made long pages stutter. A fixed layer behind the app is composited instead. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(120% 80% at 50% 0%, #0d1830 0%, #040714 55%);
 }
 
 ::selection {
   background-color: var(--accent);
   color: #06101c;
+}
+
+/* Rows page with their own arrows, the way the streaming apps do, so the scrollbar is
+   chrome the reader never needs. The row stays keyboard and wheel scrollable. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .scroll-thin {
