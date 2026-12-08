@@ -1,3 +1,4 @@
+import { artwork } from '../data/artwork'
 import type { CatalogTitle } from '../data/catalog'
 
 export function PosterTile({
@@ -15,15 +16,25 @@ export function PosterTile({
       <button
         type="button"
         aria-label={`${data.title}, ${data.service}`}
-        className="group relative block w-[248px] overflow-hidden rounded-[4px] border-[3px] border-transparent bg-[#101622] text-left shadow-[0_6px_18px_rgba(0,0,0,0.5)] transition duration-200 ease-out hover:scale-[1.06] hover:border-white/85 focus-visible:scale-[1.06] focus-visible:border-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:scale-100"
+        className="group relative block w-[248px] overflow-hidden rounded-[4px] border-[3px] border-transparent text-left shadow-[0_6px_18px_rgba(0,0,0,0.5)] transition duration-200 ease-out hover:scale-[1.06] hover:border-white/85 focus-visible:scale-[1.06] focus-visible:border-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:scale-100"
       >
         <img
-          src={`/art/${data.id}-tile.svg`}
+          src={artwork[data.id]?.backdrop ?? `/art/${data.id}.jpg`}
           alt=""
-          width={640}
-          height={360}
+          width={1600}
+          height={900}
+          loading="lazy"
+          style={{ backgroundColor: data.art[0] }}
           className="block aspect-video w-full object-cover"
         />
+
+        <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#04070f] via-[#04070f]/25 to-transparent" />
+
+        <span
+          className={`absolute inset-x-0 ${showBar ? 'bottom-7' : 'bottom-2'} px-3 text-[13px] font-extrabold uppercase leading-[1.05] tracking-[0.02em] text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)]`}
+        >
+          {data.title}
+        </span>
 
         {data.badge && (
           <span className="absolute left-2 top-2 rounded-sm bg-[#04070f]/85 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-white">

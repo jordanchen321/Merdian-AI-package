@@ -4,12 +4,29 @@ import { useLayoutEffect, useRef } from 'react'
 
 import type { DemoDataset } from '@/pipeline/data/demoDataset'
 import { buildHomeTree } from '@/pipeline/homeTree'
+import { registry } from '@/pipeline/registry'
 import { renderUiTree } from '@/pipeline/render'
+import type { UiNode } from '@/pipeline/types'
 
 import { JsonBlock } from './JsonBlock'
 import { countNodes, responseOf, type ClientTiming, type Turn } from './turn'
 
 export type SurfaceAction = { kind: 'turn' | 'refresh'; seq: number }
+
+// pt-20 clears the overlay controls page.tsx floats over the top of this scroll area.
+const INSET = 'px-6 pb-6 pt-20'
+const BLEED = 'px-6 pb-6'
+
+function surfaceClass(root: UiNode): string {
+  return leadsWithBleed(root) ? BLEED : INSET
+}
+
+function leadsWithBleed(node: UiNode): boolean {
+  const def = registry[node.component]
+  if (def.kind !== 'layout') return def.bleed === true
+  const first = node.children[0]
+  return first !== undefined && leadsWithBleed(first)
+}
 
 type GenerativeSurfaceProps = {
   turn: Turn | null
@@ -43,12 +60,13 @@ export function GenerativeSurface({ turn, dataset, action, onMeasured }: Generat
   })
 
   if (!turn) {
-    return <div className="px-6 py-6">{renderUiTree(buildHomeTree(dataset), dataset)}</div>
+    const home = buildHomeTree(dataset)
+    return <div className={surfaceClass(home.root)}>{renderUiTree(home, dataset)}</div>
   }
 
   if (turn.outcome.kind === 'pending') {
     return (
-      <div className="px-6 py-6">
+      <div className={INSET}>
         <Centered title="Building a screen…" body="The request is with the model." />
       </div>
     )
@@ -56,7 +74,7 @@ export function GenerativeSurface({ turn, dataset, action, onMeasured }: Generat
 
   if (turn.outcome.kind === 'failed') {
     return (
-      <div className="px-6 py-6">
+      <div className={INSET}>
         <Centered title="The request did not come back" body={turn.outcome.message} tone="critical" />
       </div>
     )
@@ -64,7 +82,7 @@ export function GenerativeSurface({ turn, dataset, action, onMeasured }: Generat
 
   if (!tree) {
     return (
-      <div className="flex flex-col gap-4 px-6 py-6">
+      <div className={`flex flex-col gap-4 ${INSET}`}>
         <Centered
           title="The tree was rejected"
           body={`${response?.issues.length ?? 0} validation issue(s). Open the inspector to see which node and which pass failed.`}
@@ -75,7 +93,7 @@ export function GenerativeSurface({ turn, dataset, action, onMeasured }: Generat
     )
   }
 
-  return <div className="px-6 py-6">{elements}</div>
+  return <div className={surfaceClass(tree.root)}>{elements}</div>
 }
 
 function Centered({

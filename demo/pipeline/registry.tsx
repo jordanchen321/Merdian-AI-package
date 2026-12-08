@@ -110,6 +110,7 @@ export const registry = {
   hero: defineData({
     doc: 'The billboard at the top of a screen. One title, large artwork, play and watchlist controls. Use at most one per screen, as the first child.',
     propsHint: '{ eyebrow?: string, ctaLabel?: string }',
+    bleed: true,
     props: z.object({ eyebrow: z.string().optional(), ctaLabel: z.string().optional() }),
     data: title,
     Component: Hero,

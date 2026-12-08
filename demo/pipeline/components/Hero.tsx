@@ -1,5 +1,6 @@
 import { ChevronRight, Play, Plus } from 'lucide-react'
 
+import { artwork } from '../data/artwork'
 import type { CatalogTitle } from '../data/catalog'
 
 export function Hero({
@@ -13,14 +14,15 @@ export function Hero({
 }) {
   return (
     <section
-      className="relative -mx-6 -mt-6 h-[62vh] min-h-[420px] overflow-hidden"
+      style={{ backgroundColor: data.art[1] }}
+      className="relative -mx-6 h-[62vh] min-h-[420px] overflow-hidden"
       aria-label={`Featured: ${data.title}`}
     >
       <img
-        src={`/art/${data.id}-hero.svg`}
+        src={artwork[data.id]?.backdrop ?? `/art/${data.id}.jpg`}
         alt=""
         width={1600}
-        height={760}
+        height={900}
         className="absolute inset-0 h-full w-full object-cover"
       />
       <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#04070f] via-[#04070f]/45 to-transparent" />

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "andor-s3",
+    "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/418/1046464.jpg",
+    "poster": "https://static.tvmaze.com/uploads/images/original_untouched/487/1217811.jpg",
+    "source": "TVmaze",
+    "credit": "Andor on TVmaze"
+  },
+  {
+    "id": "bear-s5",
+    "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/413/1034281.jpg",
+    "poster": "https://static.tvmaze.com/uploads/images/original_untouched/465/1164115.jpg",
+    "source": "TVmaze",
+    "credit": "The Bear on TVmaze"
+  },
+  {
+    "id": "bluey",
+    "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/226/565400.jpg",
+    "poster": "https://static.tvmaze.com/uploads/images/original_untouched/512/1281879.jpg",
+    "source": "TVmaze",
+    "credit": "Bluey on TVmaze"
+  },
+  {
+    "id": "cfp-r1",
+    "backdrop": "/art/cfp-r1.jpg",
+    "poster": "/art/cfp-r1.jpg",
+    "source": "Wikimedia Commons",
+    "credit": "Levi's Stadium 2015 (1846039).jpg — Robert Hernandez Villalta — CC0"
+  },
+  {
+    "id": "heat-knicks",
+    "backdrop": "/art/heat-knicks.jpg",
+    "poster": "/art/heat-knicks.jpg",
+    "source": "Wikimedia Commons",
+    "credit": "John Paul Jones Arena HDR.jpg — Bob Mical — CC BY 2.0"
+  },
+  {
+    "id": "inside-out-2",
+    "backdrop": "/art/inside-out-2.jpg",
+    "poster": "/art/inside-out-2.jpg",
+    "source": "Wikimedia Commons",
+    "credit": "The Stars Streak Overhead.jpg — ESO/B. Tafreshi (twanight.org) — CC BY 4.0"
+  },
+  {
+    "id": "mandalorian",
+    "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/245/612595.jpg",
+    "poster": "https://static.tvmaze.com/uploads/images/original_untouched/280/702475.jpg",
+    "source": "TVmaze",
+    "credit": "The Mandalorian on TVmaze"
+  },
+  {
+    "id": "mnf-w14",
+    "backdrop": "/art/mnf-w14.jpg",
+    "poster": "/art/mnf-w14.jpg",
+    "source": "Wikimedia Commons",
+    "credit": "Multnomah Stadium 1973-02.jpg — The U.S. National Archives — No restrictions"
+  },
+  {
+    "id": "moana-3",
+    "backdrop": "/art/moana-3.jpg",
+    "poster": "/art/moana-3.jpg",
+    "source": "Wikimedia Commons",
+    "credit": "Ocean coast at sunset (Unsplash).jpg — Grace Caadiang gracetan — CC0"
+  },
+  {
+    "id": "only-murders",
+    "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/331/829547.jpg",
+    "poster": "https://static.tvmaze.com/uploads/images/original_untouched/445/1113503.jpg",
+    "source": "TVmaze",
+    "credit": "Only Murders in the Building on TVmaze"
+  },
+  {
+    "id": "percy-s3",
+    "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/494/1236319.jpg",
+    "poster": "https://static.tvmaze.com/uploads/images/original_untouched/601/1504759.jpg",
+    "source": "TVmaze",
+    "credit": "Percy Jackson and the Olympians on TVmaze"
+  },
+  {
+    "id": "shogun",
+    "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/505/1262957.jpg",
+    "poster": "https://static.tvmaze.com/uploads/images/original_untouched/506/1265637.jpg",
+    "source": "TVmaze",
+    "credit": "Shōgun on TVmaze"
+  }
+]

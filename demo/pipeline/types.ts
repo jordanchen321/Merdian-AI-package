@@ -37,6 +37,7 @@ export type NodeKind = 'layout' | 'content' | 'data'
 type NodeDocs = {
   doc: string
   propsHint: string
+  bleed?: boolean
 }
 
 export type NodeDefinition = NodeDocs &
