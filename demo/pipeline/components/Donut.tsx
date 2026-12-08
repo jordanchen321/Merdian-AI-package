@@ -8,7 +8,13 @@ type DonutProps = {
   data: Record<string, unknown>[]
 }
 
-const SEGMENT_COLORS = ['#4b8dff', '#2fd3a7', '#f2b84b', '#e2607a', '#9b7bf0', '#45b6d8'] as const
+// The slices are one whole split into an ordered share, so the palette ramps along that
+// order rather than cycling unrelated hues. The fixed six-colour set it replaces also ran
+// out: a seventh slice reused the first colour, putting two identical segments in one ring.
+function segmentColor(index: number, count: number): string {
+  const along = count <= 1 ? 0 : index / (count - 1)
+  return `hsl(${Math.round(208 - along * 46)} 78% ${Math.round(66 - along * 28)}%)`
+}
 
 const RADIUS = 56
 const STROKE = 20
@@ -39,7 +45,7 @@ export function Donut({ labelKey, valueKey, label, format = 'number', data }: Do
                 r={RADIUS}
                 fill="none"
                 strokeWidth={STROKE}
-                stroke={SEGMENT_COLORS[index % SEGMENT_COLORS.length]}
+                stroke={segmentColor(index, slices.length)}
                 strokeDasharray={dash}
                 strokeDashoffset={-offset}
               />
@@ -68,7 +74,7 @@ export function Donut({ labelKey, valueKey, label, format = 'number', data }: Do
             <span
               aria-hidden
               className="h-2.5 w-2.5 shrink-0 rounded-sm"
-              style={{ backgroundColor: SEGMENT_COLORS[index % SEGMENT_COLORS.length] }}
+              style={{ backgroundColor: segmentColor(index, slices.length) }}
             />
             <span className="min-w-0 flex-1 truncate text-muted" title={slice.label}>
               {slice.label}

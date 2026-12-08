@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { FlashValue } from './FlashValue'
 import { badgeClass, badgeTone, formatValue, type ValueFormat } from './format'
+import { CARD } from './surface'
 
 type Column = {
   key: string
@@ -40,7 +41,7 @@ export function DataTable({ columns, limit, data }: DataTableProps) {
   const identityKey = columns[0]?.key ?? ''
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-lg border border-border bg-surface">
+    <div className={`min-w-0 overflow-hidden rounded-lg ${CARD}`}>
       <div className="scroll-thin max-h-80 overflow-auto">
         <table className="w-full border-separate border-spacing-0 text-sm">
           <thead>

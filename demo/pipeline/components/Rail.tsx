@@ -16,7 +16,7 @@ const END_SLACK = 2
 type Reach = { left: boolean; right: boolean }
 
 const ARROW =
-  'absolute top-0 bottom-4 z-10 grid w-10 place-items-center bg-gradient-to-r text-white/90 opacity-0 transition-opacity duration-150 group-hover/rail:opacity-100 focus-visible:opacity-100 focus-visible:outline-none motion-reduce:transition-none'
+  'absolute top-0 bottom-6 z-10 grid w-10 place-items-center bg-gradient-to-r text-white/90 opacity-0 transition-opacity duration-150 group-hover/rail:opacity-100 focus-visible:opacity-100 focus-visible:outline-none motion-reduce:transition-none'
 
 export function Rail({
   label,
@@ -68,7 +68,7 @@ export function Rail({
             onScroll={measure}
             // px-1 leaves room for the hover ring; scroll-px-1 tells snapping to ignore it, so a
             // row at rest reports scrollLeft 0 and the left arrow stays away.
-            className="no-scrollbar -mx-1 flex snap-x scroll-px-1 gap-[10px] overflow-x-auto px-1 pb-4 pt-1"
+            className="no-scrollbar -mx-1 flex snap-x scroll-px-1 gap-[10px] overflow-x-auto px-1 pb-6 pt-2"
           >
             {data.map((title) => (
               <PosterTile key={title.id} data={title} showProgress={showProgress} />

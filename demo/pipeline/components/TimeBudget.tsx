@@ -1,6 +1,7 @@
 import { Check, X } from 'lucide-react'
 
 import type { CatalogTitle } from '../data/catalog'
+import { CARD, MARK, MARK_MUTED, TRACK } from './surface'
 
 type TimeBudgetProps = {
   minutes: number
@@ -21,7 +22,7 @@ export function TimeBudget({ minutes, label, data }: TimeBudgetProps) {
   const fitting = data.filter((title) => title.minutes <= minutes).length
 
   return (
-    <section className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-surface p-5">
+    <section className={`flex min-w-0 flex-col gap-3 rounded-xl p-5 ${CARD}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="m-0 text-sm font-semibold text-foreground">{label}</h3>
         <p className="m-0 text-xs text-muted">
@@ -41,10 +42,10 @@ export function TimeBudget({ minutes, label, data }: TimeBudgetProps) {
                 {title.title}
               </span>
 
-              <div className="relative h-6 flex-1 overflow-hidden rounded bg-surface-hover">
+              <div className={`relative h-6 flex-1 overflow-hidden rounded ${TRACK}`}>
                 <div
                   className={`absolute inset-y-1 left-0 rounded transition-[width] duration-500 motion-reduce:transition-none ${
-                    fits ? 'bg-accent' : 'bg-border'
+                    fits ? MARK : MARK_MUTED
                   }`}
                   style={{ width: `${width}%` }}
                 />

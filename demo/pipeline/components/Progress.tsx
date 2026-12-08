@@ -1,5 +1,6 @@
 import { FlashValue } from './FlashValue'
 import { formatValue } from './format'
+import { TRACK } from './surface'
 
 type ProgressProps = {
   label: string
@@ -28,7 +29,7 @@ export function Progress({ label, max, format = 'number', data }: ProgressProps)
           {` of ${formatValue(max, format)}`}
         </span>
       </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-surface-hover">
+      <div className={`h-2 w-full overflow-hidden rounded-full ${TRACK}`}>
         <div
           className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${fillClass(reached)}`}
           style={{ width: `${width}%` }}

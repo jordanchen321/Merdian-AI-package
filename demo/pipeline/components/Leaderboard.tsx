@@ -1,5 +1,6 @@
 import { FlashValue } from './FlashValue'
 import { asNumber, formatValue } from './format'
+import { MARK_SOFT, MARK_SOFT_MUTED } from './surface'
 
 type LeaderboardProps = {
   labelKey: string
@@ -30,14 +31,14 @@ export function Leaderboard({ labelKey, valueKey, limit = 5, format = 'number', 
             <span
               aria-hidden
               className={`absolute inset-y-0 left-0 transition-[width] duration-500 motion-reduce:transition-none ${
-                index === 0 ? 'bg-accent/25' : 'bg-surface-hover'
+                index === 0 ? MARK_SOFT : MARK_SOFT_MUTED
               }`}
               style={{ width: `${width}%` }}
             />
 
             <span
               className={`relative z-10 w-5 shrink-0 text-right text-xs font-bold tabular-nums ${
-                index === 0 ? 'text-accent' : 'text-muted'
+                index === 0 ? 'text-white' : 'text-muted'
               }`}
             >
               {index + 1}

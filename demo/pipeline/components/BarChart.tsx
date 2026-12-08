@@ -1,5 +1,6 @@
 import { FlashValue } from './FlashValue'
 import { asNumber, formatValue, humanizeKey } from './format'
+import { MARK, TRACK } from './surface'
 
 type BarChartProps = {
   labelKey: string
@@ -30,7 +31,7 @@ export function BarChart({ labelKey, valueKey, compareKey, format = 'number', da
       {compareKey !== undefined ? (
         <div className="flex items-center gap-4 text-xs text-muted">
           <span className="flex items-center gap-1.5">
-            <span aria-hidden className="h-2 w-3 rounded-sm bg-accent" />
+            <span aria-hidden className={`h-2 w-3 rounded-sm ${MARK}`} />
             {humanizeKey(valueKey)}
           </span>
           <span className="flex items-center gap-1.5">
@@ -51,7 +52,7 @@ export function BarChart({ labelKey, valueKey, compareKey, format = 'number', da
             <span className="w-32 shrink-0 truncate text-xs text-muted" title={label}>
               {label}
             </span>
-            <div className="relative h-6 flex-1 overflow-hidden rounded bg-surface-hover">
+            <div className={`relative h-6 flex-1 overflow-hidden rounded ${TRACK}`}>
               {compare === null ? null : (
                 <div
                   className="absolute inset-y-0 left-0 rounded bg-border"
@@ -59,7 +60,7 @@ export function BarChart({ labelKey, valueKey, compareKey, format = 'number', da
                 />
               )}
               <div
-                className="absolute inset-y-1 left-0 rounded bg-accent transition-[width] duration-500 motion-reduce:transition-none"
+                className={`absolute inset-y-1 left-0 rounded transition-[width] duration-500 motion-reduce:transition-none ${MARK}`}
                 style={{ width: `${share(value, peak)}%` }}
               />
             </div>

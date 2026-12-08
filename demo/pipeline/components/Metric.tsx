@@ -1,5 +1,6 @@
 import { FlashValue } from './FlashValue'
 import { formatValue } from './format'
+import { CARD } from './surface'
 
 type MetricProps = {
   label: string
@@ -11,7 +12,7 @@ type MetricProps = {
 
 export function Metric({ label, format = 'number', unit, hint, data }: MetricProps) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5 rounded-lg border border-border bg-surface p-4">
+    <div className={`flex min-w-0 flex-col gap-1.5 rounded-lg p-4 ${CARD}`}>
       <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted">{label}</span>
       <span className="flex items-baseline gap-1.5">
         <FlashValue

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { CARD } from './surface'
 
 type CardProps = {
   title?: string
@@ -8,7 +9,7 @@ type CardProps = {
 
 export function Card({ title, subtitle, children }: CardProps) {
   return (
-    <section className="flex min-w-0 flex-col gap-4 rounded-lg border border-border bg-surface p-5">
+    <section className={`flex min-w-0 flex-col gap-4 rounded-lg p-5 ${CARD}`}>
       {title !== undefined || subtitle !== undefined ? (
         <header className="flex flex-col gap-1">
           {title !== undefined ? (

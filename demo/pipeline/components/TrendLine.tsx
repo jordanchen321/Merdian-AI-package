@@ -1,5 +1,6 @@
 import { FlashValue } from './FlashValue'
 import { asNumber, formatValue, humanizeKey, type ValueFormat } from './format'
+import { TRACK } from './surface'
 
 type TrendLineProps = {
   labelKey: string
@@ -66,9 +67,9 @@ export function TrendLine({ labelKey, valueKey, label, format = 'number', data }
         preserveAspectRatio="none"
         role="img"
         aria-label={`${heading} across ${points.length} points, ending at ${formatValue(last.value, format as ValueFormat)}`}
-        className="h-36 w-full overflow-visible rounded bg-surface-hover"
+        className={`h-36 w-full overflow-visible rounded ${TRACK}`}
       >
-        <polygon points={area} className="fill-accent/15" />
+        <polygon points={area} className="fill-accent/25" />
         <polyline
           points={line}
           fill="none"

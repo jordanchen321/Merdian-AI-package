@@ -1,6 +1,7 @@
 import type { CatalogTitle } from '../data/catalog'
 
 import { KeyArt } from './KeyArt'
+import { TILE } from './surface'
 
 export function PosterTile({
   showProgress = false,
@@ -17,7 +18,7 @@ export function PosterTile({
       <button
         type="button"
         aria-label={`${data.title}, ${data.service}`}
-        className="group relative block w-[248px] overflow-hidden rounded-[4px] border-[3px] border-transparent text-left shadow-[0_6px_18px_rgba(0,0,0,0.5)] transition duration-200 ease-out hover:scale-[1.06] hover:border-white/85 focus-visible:scale-[1.06] focus-visible:border-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:scale-100"
+        className={`group relative block w-[248px] overflow-hidden rounded-[4px] border-[3px] border-transparent text-left transition duration-200 ease-out hover:scale-[1.06] hover:border-white/85 focus-visible:scale-[1.06] focus-visible:border-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:scale-100 ${TILE}`}
       >
         <KeyArt
           id={data.id}
