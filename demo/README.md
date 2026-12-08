@@ -58,9 +58,11 @@ mock. To use the real model, copy `.env.local.example` to `.env.local` and set `
 npm run verify
 ```
 
-Eight checks covering tree validation, the three validation passes, path resolution, pick binding,
-the generated skills prompt, the Claude request body with no network call, and the repair round
-trip. It prints one line per check and exits non-zero on a failure.
+Nine checks covering tree validation, the three validation passes, path resolution, pick binding,
+a sample tree per registry component, the generated skills prompt, the Claude request body with no
+network call, and the repair round trip. It prints one line per check and exits non-zero on a
+failure. The per-component check fails when a component is added without a sample, so the registry
+cannot grow an entry that was never proved to render.
 
 ## Things worth looking at
 

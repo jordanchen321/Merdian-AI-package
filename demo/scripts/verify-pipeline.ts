@@ -7,7 +7,7 @@ import { demoDataset } from '../pipeline/data/demoDataset'
 import { describeDataset } from '../pipeline/describeDataset'
 import { generateUiTree } from '../pipeline/generateUiTree'
 import { brokenPlan, mockPlans } from '../pipeline/mockPlanner'
-import { COMPONENT_NAMES } from '../pipeline/registry'
+import { COMPONENT_NAMES, registry, type ComponentName } from '../pipeline/registry'
 import { renderUiTree } from '../pipeline/render'
 import { isRecord, resolveDataPath } from '../pipeline/resolveDataPath'
 import { buildSkillsPrompt } from '../pipeline/skills/buildSkillsPrompt'
@@ -43,6 +43,7 @@ const CHECKS: readonly (readonly [string, Check])[] = [
   ['the broken tree trips all three passes', checkBrokenTree],
   ['resolveDataPath walks keys, indices and misses', checkResolveDataPath],
   ['pick composes a rail from catalog ids, and bad picks fail', checkPick],
+  ['every registry component validates and renders', checkEveryComponent],
   ['describeDataset lists only paths that resolve', checkDescribeDataset],
   ['buildSkillsPrompt carries every registry component', checkSkillsPrompt],
   ['the Claude request body is built correctly', checkClaudeRequest],
@@ -172,6 +173,103 @@ function checkPick(): string | null {
     if (matched === undefined) {
       const seen = result.issues.map((issue) => `[${issue.stage}] ${issue.message}`).join(' | ')
       return `${failure.why} gave the wrong issue: ${seen}`
+    }
+  }
+  return null
+}
+
+type Sample = { props?: Record<string, unknown>; dataPath?: string; pick?: string[]; expect: string }
+
+// One sample per registry entry, so adding a component without proving it renders fails here.
+const SAMPLES: Record<ComponentName, Sample> = {
+  stack: { expect: 'Sample heading' },
+  grid: { expect: 'Sample heading' },
+  card: { props: { title: 'Sample card' }, expect: 'Sample card' },
+  heading: { props: { text: 'Sample heading', level: 2 }, expect: 'Sample heading' },
+  text: { props: { text: 'Sample sentence.' }, expect: 'Sample sentence.' },
+  badge: { props: { text: 'Sample badge' }, expect: 'Sample badge' },
+  callout: { props: { title: 'Sample callout', text: 'Why it matters.' }, expect: 'Sample callout' },
+  divider: { expect: '<hr' },
+  hero: { dataPath: 'featured', props: { eyebrow: 'Featured' }, expect: 'Andor' },
+  rail: { dataPath: 'rails.trending', props: { label: 'Trending' }, expect: 'Trending' },
+  posterTile: { dataPath: 'catalog[0]', expect: 'Andor' },
+  metric: { dataPath: 'telemetry.subscribers.totalM', props: { label: 'Subscribers' }, expect: '184.6' },
+  table: {
+    dataPath: 'telemetry.regions',
+    props: { columns: [{ key: 'region', label: 'Region' }] },
+    expect: 'Region',
+  },
+  list: { dataPath: 'telemetry.titles', props: { titleKey: 'title' }, expect: 'Percy Jackson' },
+  barChart: {
+    dataPath: 'telemetry.regions',
+    props: { labelKey: 'region', valueKey: 'netAddsK' },
+    expect: 'Europe',
+  },
+  keyValue: { dataPath: 'telemetry.engagement', expect: 'Daily Active Users' },
+  progress: {
+    dataPath: 'telemetry.subscribers.totalM',
+    props: { label: 'Toward target', max: 200 },
+    expect: 'Toward target',
+  },
+  spotlight: { dataPath: 'catalog[0]', props: { reason: 'Because you finished' }, expect: 'Because you finished' },
+  timeBudget: {
+    pick: ['bluey', 'bear-s5'],
+    props: { minutes: 45, label: 'Fits before bed' },
+    expect: 'Fits before bed',
+  },
+  compare: { pick: ['bluey', 'shogun'], props: { label: 'Side by side' }, expect: 'Side by side' },
+  schedule: { dataPath: 'rails.live', props: { label: 'Tonight' }, expect: 'Tonight' },
+  ratingNote: { dataPath: 'catalog[3]', props: { note: 'Gentle throughout.' }, expect: 'Gentle throughout.' },
+  trendLine: {
+    dataPath: 'telemetry.subscriberTrend',
+    props: { labelKey: 'month', valueKey: 'netAddsK', label: 'Net adds' },
+    expect: 'Net adds',
+  },
+  leaderboard: {
+    dataPath: 'telemetry.titles',
+    props: { labelKey: 'title', valueKey: 'hoursStreamedM', limit: 3 },
+    expect: 'Andor S3',
+  },
+  donut: {
+    dataPath: 'telemetry.regions',
+    props: { labelKey: 'region', valueKey: 'subscribersM', label: 'Share by region' },
+    expect: 'Share by region',
+  },
+}
+
+function sampleNode(name: ComponentName, sample: Sample): unknown {
+  const node: Record<string, unknown> = { component: name, props: sample.props ?? {} }
+  if (sample.dataPath !== undefined) node.dataPath = sample.dataPath
+  if (sample.pick !== undefined) node.pick = sample.pick
+  if (registry[name].kind === 'layout') {
+    node.children = [{ component: 'heading', props: { text: 'Sample heading', level: 2 } }]
+  }
+  return node
+}
+
+function checkEveryComponent(): string | null {
+  const missing = COMPONENT_NAMES.filter((name) => SAMPLES[name] === undefined)
+  if (missing.length > 0) return `no sample tree for ${missing.join(', ')}`
+
+  for (const name of COMPONENT_NAMES) {
+    const sample = SAMPLES[name]
+    const validated = validateUiTree(
+      {
+        title: `${name} sample`,
+        summary: `One ${name} node, rendered on its own.`,
+        root: { component: 'stack', children: [sampleNode(name, sample)] },
+      },
+      demoDataset
+    )
+    if (!validated.ok) {
+      return `${name} failed validation: ${validated.issues.map((issue) => issue.message).join(' | ')}`
+    }
+
+    const element = renderUiTree(validated.tree, demoDataset)
+    if (!isValidElement(element)) return `${name} rendered no React element`
+    const markup = renderToStaticMarkup(element)
+    if (!markup.includes(sample.expect)) {
+      return `${name} rendered without \`${sample.expect}\`, so it drew nothing of its own`
     }
   }
   return null

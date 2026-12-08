@@ -6,6 +6,7 @@ export type CatalogTitle = {
   year: number
   rating: string
   runtime: string
+  minutes: number
   genres: string[]
   logline: string
   art: [string, string]
@@ -30,6 +31,7 @@ export const catalogTitles: CatalogTitle[] = [
     year: 2026,
     rating: 'TV-14',
     runtime: '3 seasons',
+    minutes: 48,
     genres: ['Sci-Fi', 'Drama'],
     logline: 'A reluctant spy becomes the architect of a rebellion.',
     art: ['#2f4f87', '#0a1020'],
@@ -43,6 +45,7 @@ export const catalogTitles: CatalogTitle[] = [
     year: 2026,
     rating: 'PG',
     runtime: '1h 52m',
+    minutes: 112,
     genres: ['Animation', 'Family', 'Adventure'],
     logline: 'A new current pulls Moana past the edge of every chart she has drawn.',
     art: ['#0f8aa6', '#07243a'],
@@ -56,6 +59,7 @@ export const catalogTitles: CatalogTitle[] = [
     year: 2026,
     rating: 'TV-PG',
     runtime: '3 seasons',
+    minutes: 42,
     genres: ['Fantasy', 'Family', 'Adventure'],
     logline: 'A demigod and his friends take on a prophecy none of them asked for.',
     art: ['#1f6fa3', '#071a2c'],
@@ -68,6 +72,7 @@ export const catalogTitles: CatalogTitle[] = [
     year: 2026,
     rating: 'TV-Y',
     runtime: '4 seasons',
+    minutes: 8,
     genres: ['Animation', 'Family', 'Preschool'],
     logline: 'A blue heeler puppy turns an ordinary afternoon into an adventure.',
     art: ['#3b8fe0', '#0d2947'],
@@ -80,6 +85,7 @@ export const catalogTitles: CatalogTitle[] = [
     year: 2024,
     rating: 'PG',
     runtime: '1h 36m',
+    minutes: 96,
     genres: ['Animation', 'Family', 'Comedy'],
     logline: 'New emotions move into headquarters right as Riley turns thirteen.',
     art: ['#6a4fc4', '#150f2e'],
@@ -92,6 +98,7 @@ export const catalogTitles: CatalogTitle[] = [
     year: 2025,
     rating: 'TV-14',
     runtime: '4 seasons',
+    minutes: 38,
     genres: ['Sci-Fi', 'Action', 'Adventure'],
     logline: 'A bounty hunter keeps choosing the harder road for the child in his care.',
     art: ['#8a6c3f', '#161108'],
@@ -104,6 +111,7 @@ export const catalogTitles: CatalogTitle[] = [
     year: 2026,
     rating: 'TV-MA',
     runtime: '5 seasons',
+    minutes: 30,
     genres: ['Drama', 'Comedy'],
     logline: 'A kitchen runs on noise, debt and the hope of one clean service.',
     art: ['#a33636', '#210a0a'],
@@ -116,6 +124,7 @@ export const catalogTitles: CatalogTitle[] = [
     year: 2026,
     rating: 'TV-MA',
     runtime: '7 seasons',
+    minutes: 32,
     genres: ['Comedy', 'Mystery'],
     logline: 'Three neighbours with one podcast and far too many suspects.',
     art: ['#2e7d5c', '#0a1a14'],
@@ -128,6 +137,7 @@ export const catalogTitles: CatalogTitle[] = [
     year: 2025,
     rating: 'TV-MA',
     runtime: '2 seasons',
+    minutes: 58,
     genres: ['Drama', 'History'],
     logline: 'An English sailor washes ashore into a war of succession.',
     art: ['#7b5591', '#17101c'],
@@ -140,6 +150,7 @@ export const catalogTitles: CatalogTitle[] = [
     year: 2026,
     rating: 'TV-G',
     runtime: 'Live now',
+    minutes: 210,
     genres: ['NFL', 'Live'],
     logline: 'Division lead on the line in the second half.',
     art: ['#12805f', '#04150f'],
@@ -154,6 +165,7 @@ export const catalogTitles: CatalogTitle[] = [
     year: 2026,
     rating: 'TV-G',
     runtime: 'Live now',
+    minutes: 150,
     genres: ['NBA', 'Live'],
     logline: 'Tip-off from Madison Square Garden.',
     art: ['#3f62cf', '#0b1330'],
@@ -168,6 +180,7 @@ export const catalogTitles: CatalogTitle[] = [
     year: 2026,
     rating: 'TV-G',
     runtime: 'Dec 19',
+    minutes: 210,
     genres: ['NCAAF', 'Live'],
     logline: 'Four campus sites, one bracket.',
     art: ['#c08a24', '#241706'],

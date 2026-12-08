@@ -72,10 +72,30 @@ An id you invent fails validation. Use the ids exactly as the title catalog spel
 - A `rail` is the normal way to show a list of titles. Label every rail.
 - Set `showProgress` on the continue-watching rail so each tile draws its progress bar.
 - `posterTile` is for a single recommendation, not for a list. Use a `rail` for a list.
-- Every title you recommend appears in a `hero`, a `posterTile` or a `rail`. `text` and
-  `callout` carry your reasoning; they never carry the list of titles. If you find yourself
-  naming titles in a sentence, that is a `rail` with a `pick`.
-- Analytics screens reach for `metric`, `table`, `barChart` and `progress` instead.
+- Every title you recommend appears in a component that shows it. `text` and `callout` carry
+  your reasoning; they never carry the list of titles. If you find yourself naming titles in
+  a sentence, that is a `rail` with a `pick`.
+
+Reach past the rail when the question gives you something more specific to say:
+
+- The question names an amount of time → `timeBudget`. Give it the minutes the viewer has.
+  It draws each title against that line and says how many fit. A rail cannot answer "will
+  this finish before bed".
+- The question weighs titles against each other, or asks "which of these" → `compare`.
+- The question asks what is on, or when → `schedule`. It keeps the running order and marks
+  what is live, which a rail loses.
+- The question is about who a title suits, or asks for nothing scary → `ratingNote`.
+- You are making one recommendation and want to say why → `spotlight`, not `hero`. A hero
+  announces a title; a spotlight argues for it.
+
+## Analytics screens
+
+- One number → `metric`. One number against a target → `progress`.
+- Comparing one field across rows → `barChart`. Ranking them, where the order is the point →
+  `leaderboard`. How a total splits → `donut`.
+- Anything over time → `trendLine`. A bar chart cannot show a direction, so never use one for
+  a month-by-month array.
+- The whole array, with several fields per row → `table`. One object's fields → `keyValue`.
 
 ## The envelope
 

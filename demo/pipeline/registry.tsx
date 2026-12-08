@@ -5,18 +5,26 @@ import { Badge } from './components/Badge'
 import { Hero } from './components/Hero'
 import { Callout } from './components/Callout'
 import { Card } from './components/Card'
+import { Compare } from './components/Compare'
 import { DataList } from './components/DataList'
 import { DataTable } from './components/DataTable'
 import { Divider } from './components/Divider'
+import { Donut } from './components/Donut'
 import { Grid } from './components/Grid'
 import { Heading } from './components/Heading'
 import { KeyValue } from './components/KeyValue'
+import { Leaderboard } from './components/Leaderboard'
 import { Metric } from './components/Metric'
 import { PosterTile } from './components/PosterTile'
 import { Progress } from './components/Progress'
 import { Rail } from './components/Rail'
+import { RatingNote } from './components/RatingNote'
+import { Schedule } from './components/Schedule'
+import { Spotlight } from './components/Spotlight'
 import { Stack } from './components/Stack'
 import { Text } from './components/Text'
+import { TimeBudget } from './components/TimeBudget'
+import { TrendLine } from './components/TrendLine'
 import { defineContent, defineData, defineLayout, type NodeRegistry } from './types'
 
 const tone = z.enum(['neutral', 'positive', 'warning', 'critical', 'accent'])
@@ -29,6 +37,7 @@ const title = z.object({
   year: z.number(),
   rating: z.string(),
   runtime: z.string(),
+  minutes: z.number(),
   genres: z.array(z.string()),
   logline: z.string(),
   art: z.tuple([z.string(), z.string()]),
@@ -209,6 +218,84 @@ export const registry = {
     }),
     data: z.number(),
     Component: Progress,
+  }),
+  spotlight: defineData({
+    doc: 'An editorial feature for one title: wide artwork beside a reason, the logline and a play control. Use it to explain a single recommendation, where a hero would only announce one.',
+    propsHint: '{ reason?: string, ctaLabel?: string }',
+    props: z.object({ reason: z.string().optional(), ctaLabel: z.string().optional() }),
+    data: title,
+    Component: Spotlight,
+  }),
+
+  timeBudget: defineData({
+    doc: 'Titles drawn against a number of minutes, each bar one sitting, with a line at the budget and a count of what fits. Use whenever the question names an amount of time.',
+    propsHint: '{ minutes: number, label: string }',
+    props: z.object({ minutes: z.number().positive(), label: z.string().min(1) }),
+    data: z.array(title),
+    Component: TimeBudget,
+  }),
+
+  compare: defineData({
+    doc: 'Two to six titles side by side as cards, each with artwork and the same labelled fields. Use when the question weighs titles against each other.',
+    propsHint: '{ label?: string }',
+    props: z.object({ label: z.string().optional() }),
+    data: z.array(title).min(2).max(6),
+    Component: Compare,
+  }),
+
+  schedule: defineData({
+    doc: 'A time-ordered slate of titles on a vertical timeline, with a live marker. Use for what is on tonight and for live sport, where a rail loses the running order.',
+    propsHint: '{ label: string }',
+    props: z.object({ label: z.string().min(1) }),
+    data: z.array(title),
+    Component: Schedule,
+  }),
+
+  ratingNote: defineData({
+    doc: 'One title with its rating shield, genre chips and a sentence of guidance. Use when the question is about who a title is suitable for.',
+    propsHint: '{ note?: string }',
+    props: z.object({ note: z.string().optional() }),
+    data: title,
+    Component: RatingNote,
+  }),
+
+  trendLine: defineData({
+    doc: 'One numeric field across an ordered array, drawn as a line with the change since the first point. Use for anything over time; barChart cannot show a direction.',
+    propsHint: "{ labelKey: string, valueKey: string, label?: string, format?: 'currency' | 'number' | 'percent' }",
+    props: z.object({
+      labelKey: z.string().min(1),
+      valueKey: z.string().min(1),
+      label: z.string().optional(),
+      format: z.enum(['currency', 'number', 'percent']).default('number'),
+    }),
+    data: z.array(row),
+    Component: TrendLine,
+  }),
+
+  leaderboard: defineData({
+    doc: 'Rows ranked by one numeric field, highest first, numbered with the leader highlighted. Use when the question asks which ones lead, not how they all compare.',
+    propsHint: "{ labelKey: string, valueKey: string, limit?: number, format?: 'currency' | 'number' | 'percent' }",
+    props: z.object({
+      labelKey: z.string().min(1),
+      valueKey: z.string().min(1),
+      limit: z.number().int().positive().max(20).default(5),
+      format: z.enum(['currency', 'number', 'percent']).default('number'),
+    }),
+    data: z.array(row),
+    Component: Leaderboard,
+  }),
+
+  donut: defineData({
+    doc: 'One numeric field as a share of its own total, as a ring with a legend and percentages. Use for composition, such as how a total splits across regions or platforms.',
+    propsHint: "{ labelKey: string, valueKey: string, label?: string, format?: 'currency' | 'number' | 'percent' }",
+    props: z.object({
+      labelKey: z.string().min(1),
+      valueKey: z.string().min(1),
+      label: z.string().optional(),
+      format: z.enum(['currency', 'number', 'percent']).default('number'),
+    }),
+    data: z.array(row),
+    Component: Donut,
   }),
 } satisfies NodeRegistry
 
