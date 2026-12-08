@@ -1,3 +1,6 @@
+import type { Appearance } from './appearance'
+import type { AppliedCall } from './tools/applyToolCalls'
+
 import type { ComponentType, ReactNode } from 'react'
 import type { z } from 'zod'
 
@@ -100,6 +103,9 @@ export type StageReport = {
 
 export type GenerateUiRequest = {
   request: string
+  // The look the app is wearing right now, so "and make it darker" builds on the last
+  // answer instead of restarting from the default.
+  appearance?: Appearance
   injectInvalidTree?: boolean
 }
 
@@ -108,6 +114,10 @@ export type GenerateUiResponse = {
   source: 'claude' | 'mock'
   assistantMessage: string
   tree: UiTree | null
+  // What the tool calls left the app looking like. The client holds this as its own state,
+  // so the look persists across turns instead of resetting with every answer.
+  appearance: Appearance
+  calls: AppliedCall[]
   rawJson: unknown
   issues: ValidationIssue[]
   repaired: boolean

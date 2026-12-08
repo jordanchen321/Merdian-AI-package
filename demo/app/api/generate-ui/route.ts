@@ -9,8 +9,16 @@ import type { GenerateUiRequest, GenerateUiResponse } from '@/pipeline/types'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
+const appearanceSchema = z.object({
+  mode: z.enum(['midnight', 'noir', 'dusk', 'aurora']),
+  accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  density: z.enum(['compact', 'standard', 'cinematic']),
+  corners: z.enum(['sharp', 'soft', 'round']),
+})
+
 const bodySchema = z.object({
   request: z.string().min(1),
+  appearance: appearanceSchema.optional(),
   injectInvalidTree: z.boolean().optional(),
 }) satisfies z.ZodType<GenerateUiRequest>
 
@@ -31,6 +39,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   const response: GenerateUiResponse = await generateUiTree({
     request: parsed.data.request,
     data: demoDataset,
+    appearance: parsed.data.appearance,
     injectInvalidTree: parsed.data.injectInvalidTree,
   })
   return NextResponse.json(response)

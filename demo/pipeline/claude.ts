@@ -1,5 +1,7 @@
 import { isRecord } from './resolveDataPath'
-import { buildSkillsPrompt } from './skills/buildSkillsPrompt'
+import { buildSkillsPrompt, buildToolsPrompt } from './skills/buildSkillsPrompt'
+import type { ToolCall } from './tools/applyToolCalls'
+import { toolDefinitions } from './tools/tools'
 
 export const CLAUDE_ENDPOINT = 'https://api.anthropic.com/v1/messages'
 export const ANTHROPIC_VERSION = '2023-06-01'
@@ -8,7 +10,17 @@ export const MAX_TOKENS = 4000
 
 const TIMEOUT_MS = 60_000
 
-export type ClaudeTurn = { role: 'user' | 'assistant'; content: string }
+// A turn is text on the way in and blocks on the way back out: the second round of a tool
+// call has to echo the model's own tool_use blocks and answer each with a tool_result.
+export type ContentBlock =
+  | { type: 'tool_use'; id: string; name: string; input: Record<string, unknown> }
+  | { type: 'tool_result'; tool_use_id: string; is_error: boolean; content: string }
+
+export type ClaudeTurn = { role: 'user' | 'assistant'; content: string | ContentBlock[] }
+
+export type ClaudeToolResult =
+  | { ok: true; model: string; say: string; calls: ToolCall[] }
+  | { ok: false; error: string }
 
 export type ClaudeResult =
   | { ok: true; model: string; text: string; json: unknown }
@@ -63,6 +75,73 @@ export async function callClaude(input: { data: unknown; messages: ClaudeTurn[] 
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : String(error) }
   }
+}
+
+// The tool path asks for actions rather than a document. tool_choice stays `auto` so the
+// model can also say one sentence alongside the calls; the rules file is what insists it
+// always makes at least one, and a turn that comes back with none is reported as a failure
+// rather than quietly doing nothing.
+export async function callClaudeTools(input: {
+  data: unknown
+  messages: ClaudeTurn[]
+  maxTokens?: number
+}): Promise<ClaudeToolResult> {
+  const apiKey = (process.env.ANTHROPIC_API_KEY ?? '').trim()
+  if (apiKey === '') return { ok: false, error: 'ANTHROPIC_API_KEY is not set' }
+
+  const model = claudeModel()
+  try {
+    const response = await fetch(CLAUDE_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': ANTHROPIC_VERSION,
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: input.maxTokens ?? MAX_TOKENS,
+        system: buildToolsPrompt(input.data),
+        messages: input.messages,
+        tools: toolDefinitions(),
+        tool_choice: { type: 'auto' },
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    })
+
+    if (!response.ok) {
+      const detail = await apiErrorMessage(response)
+      return {
+        ok: false,
+        error: `the API answered ${response.status}${detail === null ? '' : `: ${detail}`}`,
+      }
+    }
+
+    const payload: unknown = await response.json()
+    return {
+      ok: true,
+      model,
+      say: (assistantText(payload) ?? '').trim(),
+      calls: toolCalls(payload),
+    }
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) }
+  }
+}
+
+function toolCalls(payload: unknown): ToolCall[] {
+  if (!isRecord(payload) || !Array.isArray(payload.content)) return []
+  const calls: ToolCall[] = []
+  for (const block of payload.content) {
+    if (!isRecord(block) || block.type !== 'tool_use') continue
+    if (typeof block.name !== 'string') continue
+    calls.push({
+      id: typeof block.id === 'string' ? block.id : '',
+      name: block.name,
+      args: isRecord(block.input) ? block.input : {},
+    })
+  }
+  return calls
 }
 
 function assistantText(payload: unknown): string | null {

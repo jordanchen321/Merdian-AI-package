@@ -7,6 +7,7 @@ import { isRecord, resolveDataPath } from '../resolveDataPath'
 import type { NodeKind } from '../types'
 
 const RULES_PATH = join(process.cwd(), 'pipeline', 'skills', 'ui-rules.md')
+const TOOL_RULES_PATH = join(process.cwd(), 'pipeline', 'skills', 'tool-rules.md')
 
 const KINDS: readonly NodeKind[] = ['layout', 'content', 'data']
 
@@ -14,6 +15,14 @@ const KIND_HEADINGS: Record<NodeKind, string> = {
   layout: 'Layout — carry `children`, never a `dataPath` or a `pick`',
   content: 'Content — render their own props, no `children`, no `dataPath`, no `pick`',
   data: 'Data — take one `dataPath` or one `pick`, never carry `children`',
+}
+
+// The tool path needs no component catalog: the tool schemas already say which rows exist
+// and what each one takes. It needs the two catalogs that say what is real, because those
+// are the only things the model can get wrong in a way the validator has to catch.
+export function buildToolsPrompt(data: unknown): string {
+  const rules = readFileSync(TOOL_RULES_PATH, 'utf8').trimEnd()
+  return [rules, datasetCatalog(data), titleCatalog(data)].join('\n\n')
 }
 
 export function buildSkillsPrompt(data: unknown): string {
@@ -47,14 +56,17 @@ function titleCatalog(data: unknown): string {
   const lines = titles.flatMap((title) => (isRecord(title) ? [titleLine(title)] : []))
   return [
     '## Title catalog',
-    'Every id `pick` may name. One line per title: id, name, kind, rating, runtime, genres.',
+    'Every id `pick` may name. One line per title: id, name, kind, rating, how long one sitting runs, genres.',
     ...lines,
   ].join('\n')
 }
 
 function titleLine(title: Record<string, unknown>): string {
   const genres = Array.isArray(title.genres) ? title.genres.join('/') : ''
-  const fields = [title.title, title.kind, title.rating, title.runtime, genres]
+  // One sitting in minutes, without which the model cannot answer "what fits before bed"
+  // and cannot fill timeBudget. It said so itself when the line left it out.
+  const sitting = typeof title.minutes === 'number' ? `${title.minutes} min each` : ''
+  const fields = [title.title, title.kind, title.rating, title.runtime, sitting, genres]
     .filter((field): field is string => typeof field === 'string' && field !== '')
     .join(' — ')
   return `- \`${String(title.id)}\` — ${fields}`

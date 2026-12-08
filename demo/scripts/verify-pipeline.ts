@@ -5,7 +5,7 @@ import * as React from 'react'
 import { isValidElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { ANTHROPIC_VERSION, CLAUDE_ENDPOINT, callClaude } from '../pipeline/claude'
+import { ANTHROPIC_VERSION, CLAUDE_ENDPOINT, callClaudeTools } from '../pipeline/claude'
 import {
   CORNERS,
   DEFAULT_APPEARANCE,
@@ -18,12 +18,16 @@ import {
 import { demoDataset } from '../pipeline/data/demoDataset'
 import { describeDataset } from '../pipeline/describeDataset'
 import { generateUiTree } from '../pipeline/generateUiTree'
-import { brokenPlan, mockPlans } from '../pipeline/mockPlanner'
+import { brokenTurn, mockTurns } from '../pipeline/mockTools'
+import { applyToolCalls } from '../pipeline/tools/applyToolCalls'
+import { DEFAULT_APP_STATE, homeTree } from '../pipeline/tools/appState'
+import { toJsonSchema } from '../pipeline/tools/jsonSchema'
+import { TOOLS, TOOL_NAMES, toolDefinitions } from '../pipeline/tools/tools'
 import { COMPONENT_NAMES, registry, type ComponentName } from '../pipeline/registry'
 import { renderUiTree } from '../pipeline/render'
 import { SCREENS, buildScreen } from '../pipeline/screens'
 import { isRecord, resolveDataPath } from '../pipeline/resolveDataPath'
-import { buildSkillsPrompt } from '../pipeline/skills/buildSkillsPrompt'
+import { buildSkillsPrompt, buildToolsPrompt } from '../pipeline/skills/buildSkillsPrompt'
 import { validateUiTree } from '../pipeline/validate'
 
 type Check = () => string | null | Promise<string | null>
@@ -32,11 +36,15 @@ type Check = () => string | null | Promise<string | null>
 // one, which looks up `React` by name at render time.
 Object.assign(globalThis, { React })
 
+// One string per offline turn that can only reach the DOM if a binding resolved, so the
+// check proves data arrived rather than that something rendered.
 const RENDERED_VALUE: Record<string, string> = {
-  viewer: 'A reluctant spy becomes the architect of a rebellion.',
   comedy: 'Only Murders in the Building',
-  family: 'A blue heeler puppy turns an ordinary afternoon into an adventure.',
-  live: 'Monday Night Football, Week 14',
+  family: 'Bluey',
+  live: 'Monday Night Football',
+  time: 'What fits before bed',
+  look: 'Continue watching',
+  viewer: 'Trending now',
 }
 
 const PATH_CASES: readonly { path: string; value?: unknown; reasonHas?: string }[] = [
@@ -49,8 +57,9 @@ const PATH_CASES: readonly { path: string; value?: unknown; reasonHas?: string }
 ]
 
 const CHECKS: readonly (readonly [string, Check])[] = [
-  ['every mock tree validates and renders its data', checkMockTrees],
-  ['the broken tree trips all three passes', checkBrokenTree],
+  ['every offline turn applies, rebuilds and renders', checkMockTurns],
+  ['calls built to fail are caught, each at its own call', checkBrokenCalls],
+  ['the schema Claude is given matches the one that checks it', checkToolSchemas],
   ['resolveDataPath walks keys, indices and misses', checkResolveDataPath],
   ['pick composes a rail from catalog ids, and bad picks fail', checkPick],
   ['every registry component validates and renders', checkEveryComponent],
@@ -58,7 +67,7 @@ const CHECKS: readonly (readonly [string, Check])[] = [
   ['describeDataset lists only paths that resolve', checkDescribeDataset],
   ['buildSkillsPrompt carries every registry component', checkSkillsPrompt],
   ['the Claude request body is built correctly', checkClaudeRequest],
-  ['one repair call fixes a tree that failed validation', checkRepairCall],
+  ['tool results go back, and a rejected call is corrected', checkToolResultRound],
   ['every theme supplies every variable the stylesheet reads', checkAppearance],
 ]
 
@@ -93,34 +102,93 @@ function checkAppearance(): string | null {
   return null
 }
 
-function checkMockTrees(): string | null {
-  for (const [name, plan] of Object.entries(mockPlans)) {
-    const expected = RENDERED_VALUE[name]
-    if (expected === undefined) return `${name} has no expected rendered value in this script`
+function checkMockTurns(): string | null {
+  for (const [name, build] of Object.entries(mockTurns)) {
+    const turn = build()
+    if (turn.say.trim() === '') return `${name} has no assistant sentence`
+    if (turn.calls.length === 0) return `${name} calls no tools`
 
-    const validated = validateUiTree(plan.tree, demoDataset)
-    if (!validated.ok) {
-      return `${name} failed validation: ${validated.issues.map((issue) => `${issue.nodePath} ${issue.message}`).join(' | ')}`
+    const { state, applied, issues } = applyToolCalls(turn.calls, DEFAULT_APP_STATE)
+    const rejected = applied.filter((call) => !call.ok)
+    if (rejected.length > 0) {
+      return `${name}: ${rejected.map((call) => `${call.name} — ${call.detail}`).join(' | ')}`
     }
+    if (issues.length > 0) return `${name} raised ${issues.length} issue(s)`
+
+    const validated = validateUiTree(homeTree(state.home, demoDataset), demoDataset)
+    if (!validated.ok) {
+      return `${name} rebuilt a screen that fails validation: ${validated.issues
+        .map((issue) => `${issue.nodePath} ${issue.message}`)
+        .join(' | ')}`
+    }
+
     const element = renderUiTree(validated.tree, demoDataset)
     if (!isValidElement(element)) return `${name} rendered no React element`
+    const expected = RENDERED_VALUE[name]
+    if (expected === undefined) return `${name} has no expected rendered value in this script`
     const markup = renderToStaticMarkup(element)
-    if (!markup.includes(expected)) return `${name} markup is missing \`${expected}\`, so no dataPath reached the DOM`
-    if (plan.assistantMessage.trim() === '') return `${name} has no assistant sentence`
+    if (!markup.includes(expected)) {
+      return `${name} markup is missing \`${expected}\`, so no binding reached the DOM`
+    }
   }
   return null
 }
 
-function checkBrokenTree(): string | null {
-  const validated = validateUiTree(brokenPlan.tree, demoDataset)
-  if (validated.ok) return 'the broken tree validated'
-  for (const stage of ['shape', 'props', 'binding'] as const) {
-    if (!validated.issues.some((issue) => issue.stage === stage)) {
-      return `no ${stage} issue; got ${validated.issues.map((issue) => issue.stage).join(', ')}`
+function checkBrokenCalls(): string | null {
+  const turn = brokenTurn()
+  const { applied, issues } = applyToolCalls(turn.calls, DEFAULT_APP_STATE)
+
+  if (applied.every((call) => call.ok)) return 'every call built to fail was accepted'
+  if (!issues.some((issue) => issue.message.includes('unknown tool'))) {
+    return 'the unknown tool was not reported'
+  }
+  if (!issues.some((issue) => issue.stage === 'props')) {
+    return `no argument was rejected; got ${issues.map((issue) => issue.stage).join(', ')}`
+  }
+  const unlocated = issues.find((issue) => !issue.nodePath.startsWith('toolCalls['))
+  if (unlocated !== undefined) return `an issue has no call to point at: ${unlocated.message}`
+
+  // The bad title id is only caught once the screen is rebuilt, which is the point: the
+  // tool schema cannot know which ids exist, and the binding pass does.
+  const { state } = applyToolCalls(turn.calls, DEFAULT_APP_STATE)
+  const validated = validateUiTree(homeTree(state.home, demoDataset), demoDataset)
+  if (validated.ok) return 'the invented title id survived the binding pass'
+  return null
+}
+
+// Claude is handed JSON Schema and answers with arguments that zod then checks. If those
+// two drift the model is told one contract and judged by another, so this walks every
+// tool and asserts the derived schema still describes the zod shape it came from.
+function checkToolSchemas(): string | null {
+  const defined = toolDefinitions()
+  if (defined.length !== TOOL_NAMES.length) return 'a tool is missing from the wire definitions'
+
+  for (const tool of defined) {
+    if (tool.description.trim() === '') return `${tool.name} has no description for the model`
+    if (tool.input_schema.type !== 'object') return `${tool.name} does not take an object`
+
+    const shape = TOOLS[tool.name as keyof typeof TOOLS].input.shape
+    const fromZod = Object.keys(shape)
+    const inSchema = Object.keys(tool.input_schema.properties ?? {})
+    const missing = fromZod.filter((key) => !inSchema.includes(key))
+    if (missing.length > 0) return `${tool.name} schema is missing ${missing.join(', ')}`
+
+    const required = tool.input_schema.required ?? []
+    for (const key of fromZod) {
+      const optional = (shape[key] as { isOptional: () => boolean }).isOptional()
+      if (optional === required.includes(key)) {
+        return `${tool.name}.${key} is ${optional ? 'optional' : 'required'} in zod but the schema says otherwise`
+      }
     }
   }
-  const unlocated = validated.issues.find((issue) => !issue.nodePath.startsWith('root'))
-  return unlocated === undefined ? null : `issue has no node path: ${unlocated.message}`
+
+  // An enum that drifts from its source table is the quiet way a tool stops offering a
+  // theme that exists.
+  const modes = toJsonSchema(TOOLS.set_theme.input).properties?.mode?.enum ?? []
+  if (modes.join(',') !== Object.keys(THEMES).join(',')) {
+    return `set_theme offers ${modes.join(', ')} but the themes are ${Object.keys(THEMES).join(', ')}`
+  }
+  return null
 }
 
 function checkResolveDataPath(): string | null {
@@ -354,20 +422,26 @@ async function checkClaudeRequest(): Promise<string | null> {
   process.env.ANTHROPIC_MODEL = 'claude-sonnet-5-5'
   globalThis.fetch = async (url, init) => {
     seen.push({ url: String(url), init })
-    const text = ['```json', JSON.stringify(mockPlans.viewer.tree), '```'].join('\n')
-    return new Response(JSON.stringify({ content: [{ type: 'text', text }] }), {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-    })
+    return new Response(
+      JSON.stringify({
+        content: [
+          { type: 'text', text: 'Warmed it up.' },
+          { type: 'tool_use', id: 'call_1', name: 'set_theme', input: { mode: 'dusk' } },
+        ],
+      }),
+      { status: 200, headers: { 'content-type': 'application/json' } }
+    )
   }
 
   try {
-    const answer = await callClaude({
+    const answer = await callClaudeTools({
       data: demoDataset,
-      messages: [{ role: 'user', content: 'how is playback holding up' }],
+      messages: [{ role: 'user', content: 'make it cosy' }],
     })
     if (!answer.ok) return `the call failed: ${answer.error}`
     if (seen.length !== 1) return `expected one request, saw ${seen.length}`
+    if (answer.calls.length !== 1) return `read ${answer.calls.length} tool calls from the answer`
+    if (answer.say !== 'Warmed it up.') return `read the sentence as \`${answer.say}\``
 
     const call = seen[0]
     if (call === undefined) return 'no request was recorded'
@@ -381,20 +455,29 @@ async function checkClaudeRequest(): Promise<string | null> {
     if (headers.get('anthropic-version') !== ANTHROPIC_VERSION) return 'anthropic-version is missing'
     if (headers.get('content-type') !== 'application/json') return 'content-type is missing'
 
-    const body: unknown = typeof init.body === 'string' ? JSON.parse(init.body) : null
-    if (!isRecord(body)) return 'the body is not a JSON object'
-    const sent = body
+    const sent: unknown = typeof init.body === 'string' ? JSON.parse(init.body) : null
+    if (!isRecord(sent)) return 'the body is not a JSON object'
     if (sent.model !== 'claude-sonnet-5-5') return `sent model ${String(sent.model)}`
-    if (sent.max_tokens !== 4000) return `sent max_tokens ${String(sent.max_tokens)}`
     if (!Array.isArray(sent.messages) || sent.messages.length !== 1) return 'the body carries no single user message'
 
-    const system = typeof sent.system === 'string' ? sent.system : ''
-    const missing = COMPONENT_NAMES.filter((name) => !system.includes(`\`${name}\``))
-    if (missing.length > 0) return `the system prompt never names ${missing.join(', ')}`
-    if (!system.includes('featured.title')) return 'the system prompt carries no dataset catalog'
+    if (!Array.isArray(sent.tools)) return 'the body carries no tools'
+    const names = sent.tools.map((tool) => (isRecord(tool) ? String(tool.name) : '?'))
+    const absent = TOOL_NAMES.filter((name) => !names.includes(name))
+    if (absent.length > 0) return `the body never offers ${absent.join(', ')}`
+    for (const tool of sent.tools) {
+      if (!isRecord(tool) || !isRecord(tool.input_schema)) return `${String(isRecord(tool) ? tool.name : '?')} carries no input_schema`
+    }
+    if (!isRecord(sent.tool_choice) || sent.tool_choice.type !== 'auto') {
+      return `tool_choice was ${JSON.stringify(sent.tool_choice)}`
+    }
 
-    const fenced = validateUiTree(answer.json, demoDataset)
-    return fenced.ok ? null : 'the fenced answer did not parse back into a valid tree'
+    const system = typeof sent.system === 'string' ? sent.system : ''
+    if (!system.includes('featured.title')) return 'the system prompt carries no dataset catalog'
+    if (!system.includes('Hard rules')) return 'the system prompt carries no handwritten rules'
+    for (const title of demoDataset.catalog) {
+      if (!system.includes(`\`${title.id}\``)) return `the title catalog never names \`${title.id}\``
+    }
+    return null
   } finally {
     globalThis.fetch = realFetch
     restore('ANTHROPIC_API_KEY', realKey)
@@ -402,38 +485,66 @@ async function checkClaudeRequest(): Promise<string | null> {
   }
 }
 
-async function checkRepairCall(): Promise<string | null> {
+// The second round is what lets the assistant speak and what lets it fix itself: every
+// call it made comes back as a tool_result, a rejected one saying why.
+async function checkToolResultRound(): Promise<string | null> {
   const realFetch = globalThis.fetch
   const realKey = process.env.ANTHROPIC_API_KEY
-  const answers = [brokenPlan.tree, mockPlans.live.tree]
   const sent: string[] = []
+
+  const rounds = [
+    {
+      content: [
+        { type: 'tool_use', id: 'call_1', name: 'set_theme', input: { mode: 'neon' } },
+        {
+          type: 'tool_use',
+          id: 'call_2',
+          name: 'set_rows',
+          input: { rows: [{ label: 'Keep watching', kind: 'rail', dataPath: 'rails.continueWatching' }] },
+        },
+      ],
+    },
+    {
+      content: [
+        { type: 'text', text: 'Switched to dusk instead.' },
+        { type: 'tool_use', id: 'call_3', name: 'set_theme', input: { mode: 'dusk' } },
+      ],
+    },
+  ]
 
   process.env.ANTHROPIC_API_KEY = 'verify-script-placeholder'
   globalThis.fetch = async (_url, init) => {
     sent.push(typeof init?.body === 'string' ? init.body : '')
-    const tree = answers[Math.min(sent.length - 1, answers.length - 1)]
-    return new Response(JSON.stringify({ content: [{ type: 'text', text: JSON.stringify(tree) }] }), {
+    const round = rounds[Math.min(sent.length - 1, rounds.length - 1)]
+    return new Response(JSON.stringify(round), {
       status: 200,
       headers: { 'content-type': 'application/json' },
     })
   }
 
   try {
-    const result = await generateUiTree({ request: 'how is playback holding up', data: demoDataset })
+    const result = await generateUiTree({ request: 'make it neon', data: demoDataset })
     if (sent.length !== 2) return `expected exactly two model calls, saw ${sent.length}`
-    if (!result.ok) return `the repaired tree still failed: ${result.issues.length} issues`
-    if (!result.repaired) return 'repaired stayed false after a repair fixed the tree'
+    if (!result.ok) return `the screen failed: ${result.issues.map((issue) => issue.message).join(' | ')}`
     if (result.source !== 'claude') return `source was ${result.source}`
-
-    const body: unknown = JSON.parse(sent[1] ?? '{}')
-    if (!isRecord(body) || !Array.isArray(body.messages)) return 'the repair call sent no messages'
-    const roles = body.messages.map((turn) => (isRecord(turn) ? String(turn.role) : '?')).join(' ')
-    if (roles !== 'user assistant user') return `the repair turns were ${roles}`
-    const repairText = JSON.stringify(body.messages)
-    if (!repairText.includes('featured.subscriberTotal')) {
-      return 'the repair call never names the binding issue'
+    if (result.assistantMessage !== 'Switched to dusk instead.') {
+      return `the sentence from the second round never arrived: \`${result.assistantMessage}\``
     }
-    if (!repairText.includes('gauge')) return 'the repair call never sends back the previous tree'
+    if (result.appearance.mode !== 'dusk') return `the correction never landed; mode is ${result.appearance.mode}`
+
+    const rejected = result.calls.filter((call) => !call.ok)
+    if (rejected.length !== 1) return `expected one rejected call, saw ${rejected.length}`
+
+    const second: unknown = JSON.parse(sent[1] ?? '{}')
+    if (!isRecord(second) || !Array.isArray(second.messages)) return 'the second call sent no messages'
+    const roles = second.messages.map((turn) => (isRecord(turn) ? String(turn.role) : '?')).join(' ')
+    if (roles !== 'user assistant user') return `the second round sent ${roles}`
+
+    const wire = JSON.stringify(second.messages)
+    if (!wire.includes('tool_result')) return 'the second round sent no tool_result blocks'
+    if (!wire.includes('"tool_use_id":"call_1"')) return 'the rejected call got no result of its own'
+    if (!wire.includes('"is_error":true')) return 'the rejected call was not reported as an error'
+    if (!wire.includes('neon')) return 'the second round never echoes the call it made'
     return null
   } finally {
     globalThis.fetch = realFetch

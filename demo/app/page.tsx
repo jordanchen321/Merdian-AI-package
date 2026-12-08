@@ -1,7 +1,7 @@
 'use client'
 
 import { ArrowLeft, PanelBottom, RefreshCw } from 'lucide-react'
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 import { ChatDock } from '@/components/ChatDock'
 import { GenerativeSurface, type SurfaceAction } from '@/components/GenerativeSurface'
@@ -41,13 +41,23 @@ export default function Page() {
   const activeTurn = turns.find((turn) => turn.id === activeTurnId) ?? null
   const source = responseOf(activeTurn)?.source ?? null
 
+  // The look the app is wearing goes out with the request and comes back with the answer,
+  // so a turn can change the theme and the next turn builds on it.
+  const appearanceRef = useRef(appearance)
+  appearanceRef.current = appearance
+
   const ask = useCallback(async (prompt: string, injectInvalidTree = false) => {
     const turn = createTurn(prompt)
     setTurns((prev) => [...prev, turn])
     setActiveTurnId(turn.id)
     setAction((prev) => ({ kind: 'turn', seq: prev.seq + 1 }))
 
-    const outcome = await requestUi({ request: prompt, injectInvalidTree })
+    const outcome = await requestUi({
+      request: prompt,
+      appearance: appearanceRef.current,
+      injectInvalidTree,
+    })
+    if (outcome.kind === 'answered') setAppearance(outcome.response.appearance)
     setTurns((prev) => prev.map((item) => (item.id === turn.id ? { ...item, outcome } : item)))
   }, [])
 

@@ -139,6 +139,9 @@ function isGenerateUiResponse(value: unknown): value is GenerateUiResponse {
   return (
     typeof candidate.ok === 'boolean' &&
     typeof candidate.assistantMessage === 'string' &&
+    typeof candidate.appearance === 'object' &&
+    candidate.appearance !== null &&
+    Array.isArray(candidate.calls) &&
     Array.isArray(candidate.stages) &&
     Array.isArray(candidate.issues)
   )
