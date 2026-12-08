@@ -15,7 +15,7 @@ const ICONS: Record<ScreenId, LucideIcon> = {
 const ITEM =
   'flex w-full items-center gap-5 overflow-hidden whitespace-nowrap px-6 py-2.5 text-left text-[15px] font-medium transition-colors'
 const LABEL =
-  'opacity-0 transition-opacity duration-150 group-hover/nav:opacity-100 group-focus-within/nav:opacity-100'
+  'opacity-0 transition-opacity duration-150 group-hover/nav:opacity-100 group-has-[:focus-visible]/nav:opacity-100'
 
 type SideNavProps = {
   appName: string
@@ -41,15 +41,15 @@ export function SideNav({
   return (
     <nav
       aria-label="Primary"
-      className="group/nav z-30 flex w-[72px] shrink-0 flex-col gap-6 border-r border-white/5 bg-[#010106]/95 py-5 transition-[width] duration-200 ease-out hover:w-[244px] focus-within:w-[244px] motion-reduce:transition-none"
+      className="group/nav z-30 flex w-[72px] shrink-0 flex-col gap-6 border-r border-white/5 bg-[#010106]/95 py-5 transition-[width] duration-200 ease-out hover:w-[244px] has-[:focus-visible]:w-[244px] motion-reduce:transition-none"
     >
       <div className="flex h-9 items-center overflow-hidden px-5">
         <span className="whitespace-nowrap text-xl font-extrabold tracking-tight text-white">
-          <span className="inline group-hover/nav:hidden group-focus-within/nav:hidden">
+          <span className="inline group-hover/nav:hidden group-has-[:focus-visible]/nav:hidden">
             {appName.slice(0, 1)}
             <span className="text-accent">+</span>
           </span>
-          <span className="hidden group-hover/nav:inline group-focus-within/nav:inline">
+          <span className="hidden group-hover/nav:inline group-has-[:focus-visible]/nav:inline">
             {appName.replace('+', '')}
             <span className="text-accent">+</span>
           </span>

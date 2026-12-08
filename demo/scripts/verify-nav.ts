@@ -59,6 +59,28 @@ const STEPS: readonly Step[] = [
     },
   },
   {
+    name: 'The rail collapses after a click but still opens for the keyboard',
+    run: async (page) => {
+      const nav = page.getByRole('navigation', { name: 'Primary' })
+      const width = () => nav.evaluate((node) => Math.round(node.getBoundingClientRect().width))
+
+      await clickNav(page, 'Watchlist')
+      await page.mouse.move(900, 500)
+      await page.waitForTimeout(500)
+      const resting = await width()
+      if (resting > 100) return `the rail stayed ${resting}px wide after the pointer left`
+
+      await page.keyboard.press('Tab')
+      await page.waitForTimeout(500)
+      const focused = await width()
+      if (focused < 200) return `keyboard focus left the rail at ${focused}px`
+
+      await page.keyboard.press('Escape')
+      await nav.evaluate((node) => (node.querySelector(':focus') as HTMLElement | null)?.blur())
+      return null
+    },
+  },
+  {
     name: 'A rail arrow pages the row and retires at the end',
     run: async (page) => {
       await clickNav(page, 'Home')
