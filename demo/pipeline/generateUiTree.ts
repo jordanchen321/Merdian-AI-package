@@ -13,11 +13,6 @@ import type {
   ValidationIssue,
 } from './types'
 
-/**
- * Runs the request through the model (or the offline planner), the parse and the
- * validator, timing each step. Render and commit stay pending for the client to fill.
- * Always resolves: a failure comes back as ok:false with the issues and a failed stage.
- */
 export async function generateUiTree(input: {
   request: string
   data: unknown
@@ -130,7 +125,7 @@ export async function generateUiTree(input: {
       since(validateStart),
       repaired
         ? `First tree had ${firstIssues.length} issues; one repair call returned a tree that validates.`
-        : `${counts.nodes} nodes valid, ${counts.dataPaths} dataPaths resolved.`
+        : `${counts.nodes} nodes valid, ${counts.bindings} bindings resolved${counts.picks === 0 ? '' : ` (${counts.picks} by pick)`}.`
     )
     if (source === 'claude') assistantMessage = result.tree.summary
 
@@ -184,13 +179,21 @@ function walkRaw(node: Record<string, unknown>, depth: number): { nodes: number;
   return { nodes, depth: deepest }
 }
 
-function countUi(node: UiNode): { nodes: number; dataPaths: number } {
+function countUi(node: UiNode): { nodes: number; bindings: number; picks: number } {
   return node.children.reduce(
     (total, child) => {
       const below = countUi(child)
-      return { nodes: total.nodes + below.nodes, dataPaths: total.dataPaths + below.dataPaths }
+      return {
+        nodes: total.nodes + below.nodes,
+        bindings: total.bindings + below.bindings,
+        picks: total.picks + below.picks,
+      }
     },
-    { nodes: 1, dataPaths: node.dataPath === null ? 0 : 1 }
+    {
+      nodes: 1,
+      bindings: node.dataPath === null && node.pick === null ? 0 : 1,
+      picks: node.pick === null ? 0 : 1,
+    }
   )
 }
 

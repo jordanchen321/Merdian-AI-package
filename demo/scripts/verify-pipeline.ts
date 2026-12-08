@@ -19,10 +19,10 @@ type Check = () => string | null | Promise<string | null>
 // one, which looks up `React` by name at render time.
 Object.assign(globalThis, { React })
 
-/** A string each tree can only show once its dataPath resolved against the dataset. */
 const RENDERED_VALUE: Record<string, string> = {
   viewer: 'A reluctant spy becomes the architect of a rebellion.',
-  family: 'A new current pulls Moana past the edge of every chart she has drawn.',
+  comedy: 'Inside Out 2',
+  family: 'A blue heeler puppy turns an ordinary afternoon into an adventure.',
   live: 'Monday Night Football, Week 14',
   playback: 'Game console',
   signups: 'Percy Jackson S3',
@@ -42,6 +42,7 @@ const CHECKS: readonly (readonly [string, Check])[] = [
   ['every mock tree validates and renders its data', checkMockTrees],
   ['the broken tree trips all three passes', checkBrokenTree],
   ['resolveDataPath walks keys, indices and misses', checkResolveDataPath],
+  ['pick composes a rail from catalog ids, and bad picks fail', checkPick],
   ['describeDataset lists only paths that resolve', checkDescribeDataset],
   ['buildSkillsPrompt carries every registry component', checkSkillsPrompt],
   ['the Claude request body is built correctly', checkClaudeRequest],
@@ -96,6 +97,86 @@ function checkResolveDataPath(): string | null {
   return null
 }
 
+const PICK_FAILURES: readonly { why: string; stage: string; messageHas: string; node: unknown }[] = [
+  {
+    why: 'an id that is not in the catalog',
+    stage: 'binding',
+    messageHas: 'not an id',
+    node: { component: 'rail', pick: ['the-bear'], props: { label: 'Funny and short' } },
+  },
+  {
+    why: 'a dataPath and a pick on one node',
+    stage: 'shape',
+    messageHas: 'names its data once',
+    node: { component: 'rail', dataPath: 'rails.family', pick: ['bluey'], props: { label: 'Both' } },
+  },
+  {
+    why: 'a pick on a layout node',
+    stage: 'shape',
+    messageHas: 'must not carry a pick',
+    node: { component: 'card', pick: ['bluey'], props: { title: 'Card' } },
+  },
+  {
+    why: 'a pick on a component that reads one title',
+    stage: 'binding',
+    messageHas: 'cannot read',
+    node: { component: 'hero', pick: ['bluey'], props: { eyebrow: 'Tonight' } },
+  },
+  {
+    why: 'an empty pick',
+    stage: 'shape',
+    messageHas: 'at least one',
+    node: { component: 'rail', pick: [], props: { label: 'Nothing' } },
+  },
+]
+
+function pickTree(node: unknown): unknown {
+  return {
+    title: 'Pick check',
+    summary: 'One node, bound by pick.',
+    root: { component: 'stack', children: [node] },
+  }
+}
+
+function checkPick(): string | null {
+  const ids = ['only-murders', 'bluey', 'shogun']
+  const validated = validateUiTree(
+    pickTree({ component: 'rail', pick: ids, props: { label: 'Picked' } }),
+    demoDataset
+  )
+  if (!validated.ok) {
+    return `a valid pick failed: ${validated.issues.map((issue) => issue.message).join(' | ')}`
+  }
+
+  const railNode = validated.tree.root.children[0]
+  if (railNode?.pick === null || railNode?.pick === undefined) return 'the validated node lost its pick'
+  if (railNode.dataPath !== null) return 'a picked node also carries a dataPath'
+
+  const element = renderUiTree(validated.tree, demoDataset)
+  if (!isValidElement(element)) return 'the picked tree rendered no React element'
+  const markup = renderToStaticMarkup(element)
+
+  const positions = ['Only Murders in the Building', 'Bluey', 'Shogun'].map((name) => markup.indexOf(name))
+  if (positions.some((at) => at < 0)) return 'a picked title never reached the DOM'
+  if (positions[0]! > positions[1]! || positions[1]! > positions[2]!) {
+    return 'the picked titles reached the DOM out of order'
+  }
+  if (markup.includes('Andor')) return 'the picked rail rendered a title that was not picked'
+
+  for (const failure of PICK_FAILURES) {
+    const result = validateUiTree(pickTree(failure.node), demoDataset)
+    if (result.ok) return `${failure.why} validated, and should not have`
+    const matched = result.issues.find(
+      (issue) => issue.stage === failure.stage && issue.message.includes(failure.messageHas)
+    )
+    if (matched === undefined) {
+      const seen = result.issues.map((issue) => `[${issue.stage}] ${issue.message}`).join(' | ')
+      return `${failure.why} gave the wrong issue: ${seen}`
+    }
+  }
+  return null
+}
+
 function checkDescribeDataset(): string | null {
   const catalog = describeDataset(demoDataset)
   if (!catalog.includes('telemetry.subscribers.totalM')) return 'the catalog is missing telemetry.subscribers.totalM'
@@ -117,6 +198,10 @@ function checkSkillsPrompt(): string | null {
   if (missing.length > 0) return `the prompt never names ${missing.join(', ')}`
   if (!prompt.includes('telemetry.subscribers.totalM')) return 'the prompt carries no dataset catalog'
   if (!prompt.includes('Hard rules')) return 'the prompt carries no handwritten rules'
+  if (!prompt.includes('Title catalog')) return 'the prompt carries no title catalog, so pick has no ids'
+  for (const title of demoDataset.catalog) {
+    if (!prompt.includes(`\`${title.id}\``)) return `the title catalog never names \`${title.id}\``
+  }
   return null
 }
 

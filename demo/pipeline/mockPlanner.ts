@@ -1,6 +1,5 @@
 import type { RawUiNode } from './types'
 
-/** A tree exactly as the model would emit it, plus the sentence shown in the chat. */
 export type MockPlan = {
   assistantMessage: string
   tree: { title: string; summary: string; root: RawUiNode }
@@ -53,6 +52,36 @@ export const mockPlans = {
             },
           },
           { component: 'rail', dataPath: 'rails.family', props: { label: 'Family night' } },
+        ],
+      },
+    },
+  },
+
+  comedy: {
+    assistantMessage: 'Only Murders and The Bear both run in half-hour episodes, so either one fits before bed. Live sport is left off.',
+    tree: {
+      title: 'Something funny before bed',
+      summary: 'A comedy to lead with, then the short, light titles that fit a 40-minute window.',
+      root: {
+        component: 'stack',
+        props: { gap: 'lg' },
+        children: [
+          {
+            component: 'hero',
+            dataPath: 'catalog[7]',
+            props: { eyebrow: 'Half an hour, start to finish', ctaLabel: 'Play' },
+          },
+          {
+            component: 'text',
+            props: {
+              text: 'Only Murders and The Bear both run in half-hour episodes. Inside Out 2 is the longer one, if you have the evening.',
+            },
+          },
+          {
+            component: 'rail',
+            pick: ['only-murders', 'bear-s5', 'inside-out-2'],
+            props: { label: 'Funny and short' },
+          },
         ],
       },
     },
@@ -254,9 +283,9 @@ export const mockPlans = {
 
 export type MockPlanName = keyof typeof mockPlans
 
-/** Keyword to plan. The first row whose words appear in the request wins. */
 const KEYWORDS: readonly (readonly [MockPlanName, readonly string[]])[] = [
   ['family', ['kid', 'child', 'family', '7 year old', 'young']],
+  ['comedy', ['funny', 'comedy', 'laugh', 'light', 'before bed']],
   ['live', ['live', 'sport', 'game', 'nfl', 'nba', "tonight's game"]],
   ['playback', ['playback', 'error', 'buffer', 'startup', 'failing', 'quality']],
   ['signups', ['signup', 'subscriber', 'growth', 'acquisition', 'drove']],
@@ -269,7 +298,6 @@ export function planFromMock(request: string): MockPlan {
   return hit === undefined ? mockPlans.viewer : mockPlans[hit[0]]
 }
 
-/** One issue per validation pass: an unknown component, a bad prop type, a dead path. */
 export const brokenPlan: MockPlan = {
   assistantMessage: 'This tree is broken on purpose, so the validator has something to catch.',
   tree: {

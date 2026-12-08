@@ -4,7 +4,6 @@ import type { StageReport } from '@/pipeline/types'
 import { totalMs } from './turn'
 import { formatMs, STATUS_DOT } from './ui'
 
-/** Six dots in pipeline order plus the total. The wrapping control carries the label. */
 export function StageStrip({ stages }: { stages: readonly StageReport[] }) {
   return (
     <span className="flex items-center gap-2">

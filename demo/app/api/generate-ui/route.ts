@@ -9,13 +9,11 @@ import type { GenerateUiRequest, GenerateUiResponse } from '@/pipeline/types'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-/** The HTTP boundary: the body is parsed here so the pipeline sees typed input only. */
 const bodySchema = z.object({
   request: z.string().min(1),
   injectInvalidTree: z.boolean().optional(),
 }) satisfies z.ZodType<GenerateUiRequest>
 
-/** The panel asks on load whether a key is present, so it can say which source answers. */
 export function GET(): NextResponse {
   return NextResponse.json({ hasKey: hasClaudeKey(), model: claudeModel() })
 }

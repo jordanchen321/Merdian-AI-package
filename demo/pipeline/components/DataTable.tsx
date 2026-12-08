@@ -29,7 +29,6 @@ function cellContent(value: unknown, format: ValueFormat): ReactNode {
   return formatValue(value, format)
 }
 
-/** Keyed on the row's own identity, so a new row mounts instead of shifting every row's text. */
 function rowKey(row: Record<string, unknown>, identityKey: string, index: number): string {
   const identity = row.id ?? row[identityKey]
   return typeof identity === 'string' || typeof identity === 'number' ? String(identity) : String(index)

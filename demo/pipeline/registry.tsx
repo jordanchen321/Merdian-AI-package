@@ -21,7 +21,6 @@ import { defineContent, defineData, defineLayout, type NodeRegistry } from './ty
 
 const tone = z.enum(['neutral', 'positive', 'warning', 'critical', 'accent'])
 
-/** The catalog record the streaming components read. Matches CatalogTitle in data/catalog.ts. */
 const title = z.object({
   id: z.string(),
   title: z.string(),
@@ -41,11 +40,6 @@ const title = z.object({
 const row = z.record(z.unknown())
 const scalar = z.union([z.number(), z.string()])
 
-/**
- * The one table the pipeline agrees on. The validator reads `props` and `data`,
- * the renderer reads `Component`, and the skills prompt reads `doc` and `propsHint`.
- * Adding a component here is the only step needed to teach the model about it.
- */
 export const registry = {
   stack: defineLayout({
     doc: 'Vertical or horizontal run of child nodes. The default container.',

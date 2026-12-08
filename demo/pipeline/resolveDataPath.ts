@@ -1,4 +1,6 @@
-import type { DataPath, ResolveResult } from './types'
+import type { Binding, DataPath, ResolveResult } from './types'
+
+const PICK_SOURCE = 'catalog'
 
 type Segment =
   | { kind: 'key'; key: string; text: string }
@@ -10,17 +12,12 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-/** The word used for a value in a failure reason and in the dataset catalog. */
 export function valueKind(value: unknown): string {
   if (value === null) return 'null'
   if (Array.isArray(value)) return 'array'
   return typeof value
 }
 
-/**
- * Walks `path` into `root`. Never throws: a miss comes back as a reason that names
- * the segment that broke and what the walk found there.
- */
 export function resolveDataPath(root: unknown, path: DataPath): ResolveResult {
   const parsed = parseSegments(path)
   if (!parsed.ok) return { ok: false, reason: parsed.reason }
@@ -51,6 +48,37 @@ export function resolveDataPath(root: unknown, path: DataPath): ResolveResult {
   }
 
   return { ok: true, value: current }
+}
+
+export function resolveBinding(root: unknown, binding: Binding): ResolveResult {
+  if (binding.pick !== null) return resolvePick(root, binding.pick)
+  if (binding.dataPath !== null) return resolveDataPath(root, binding.dataPath)
+  return { ok: false, reason: 'the node names neither a dataPath nor a pick' }
+}
+
+function resolvePick(root: unknown, ids: readonly string[]): ResolveResult {
+  const source = resolveDataPath(root, PICK_SOURCE)
+  if (!source.ok) return { ok: false, reason: `pick reads \`${PICK_SOURCE}\`, which does not resolve: ${source.reason}` }
+  if (!Array.isArray(source.value)) {
+    return { ok: false, reason: `pick needs an array at \`${PICK_SOURCE}\`, which is ${valueKind(source.value)}` }
+  }
+
+  const picked: unknown[] = []
+  for (const id of ids) {
+    const found = source.value.find((item) => isRecord(item) && item.id === id)
+    if (found === undefined) {
+      return { ok: false, reason: `\`${id}\` is not an id in \`${PICK_SOURCE}\`, which holds ${idList(source.value)}` }
+    }
+    picked.push(found)
+  }
+  return { ok: true, value: picked }
+}
+
+function idList(items: readonly unknown[]): string {
+  const ids = items.flatMap((item) => (isRecord(item) && typeof item.id === 'string' ? [item.id] : []))
+  if (ids.length === 0) return 'no ids'
+  const shown = ids.slice(0, 8).join(', ')
+  return ids.length > 8 ? `${shown}, and ${ids.length - 8} more` : shown
 }
 
 function parseSegments(path: DataPath): { ok: true; segments: Segment[] } | { ok: false; reason: string } {

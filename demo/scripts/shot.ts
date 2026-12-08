@@ -19,7 +19,8 @@ async function main() {
   if (prompt) {
     await page.getByRole('textbox', { name: /ask/i }).fill(prompt)
     await page.keyboard.press('Enter')
-    await page.waitForTimeout(2500)
+    await page.getByText('Building a view…').waitFor({ state: 'detached', timeout: 90_000 })
+    await page.waitForTimeout(600)
     await page.screenshot({ path: `${OUT}/02-answer.png`, fullPage: false })
 
     await page.getByRole('button', { name: /telemetry tick/i }).click()

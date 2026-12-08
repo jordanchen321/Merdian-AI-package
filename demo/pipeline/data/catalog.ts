@@ -8,7 +8,6 @@ export type CatalogTitle = {
   runtime: string
   genres: string[]
   logline: string
-  /** Two hex stops the poster uses, so the demo needs no image assets. */
   art: [string, string]
   badge?: string
   progressPct?: number
@@ -33,7 +32,7 @@ export const catalogTitles: CatalogTitle[] = [
     runtime: '3 seasons',
     genres: ['Sci-Fi', 'Drama'],
     logline: 'A reluctant spy becomes the architect of a rebellion.',
-    art: ['#1b2a4a', '#0a1020'],
+    art: ['#2f4f87', '#0a1020'],
     badge: 'New season',
   },
   {
@@ -46,7 +45,7 @@ export const catalogTitles: CatalogTitle[] = [
     runtime: '1h 52m',
     genres: ['Animation', 'Family', 'Adventure'],
     logline: 'A new current pulls Moana past the edge of every chart she has drawn.',
-    art: ['#0e5a6e', '#07243a'],
+    art: ['#0f8aa6', '#07243a'],
     badge: 'Premiere',
   },
   {
@@ -59,7 +58,7 @@ export const catalogTitles: CatalogTitle[] = [
     runtime: '3 seasons',
     genres: ['Fantasy', 'Family', 'Adventure'],
     logline: 'A demigod and his friends take on a prophecy none of them asked for.',
-    art: ['#13405e', '#071a2c'],
+    art: ['#1f6fa3', '#071a2c'],
   },
   {
     id: 'bluey',
@@ -71,7 +70,7 @@ export const catalogTitles: CatalogTitle[] = [
     runtime: '4 seasons',
     genres: ['Animation', 'Family', 'Preschool'],
     logline: 'A blue heeler puppy turns an ordinary afternoon into an adventure.',
-    art: ['#2563a8', '#0d2947'],
+    art: ['#3b8fe0', '#0d2947'],
   },
   {
     id: 'inside-out-2',
@@ -83,7 +82,7 @@ export const catalogTitles: CatalogTitle[] = [
     runtime: '1h 36m',
     genres: ['Animation', 'Family', 'Comedy'],
     logline: 'New emotions move into headquarters right as Riley turns thirteen.',
-    art: ['#3a2a6b', '#150f2e'],
+    art: ['#6a4fc4', '#150f2e'],
   },
   {
     id: 'mandalorian',
@@ -95,7 +94,7 @@ export const catalogTitles: CatalogTitle[] = [
     runtime: '4 seasons',
     genres: ['Sci-Fi', 'Action', 'Adventure'],
     logline: 'A bounty hunter keeps choosing the harder road for the child in his care.',
-    art: ['#3f3326', '#161108'],
+    art: ['#8a6c3f', '#161108'],
   },
   {
     id: 'bear-s5',
@@ -107,7 +106,7 @@ export const catalogTitles: CatalogTitle[] = [
     runtime: '5 seasons',
     genres: ['Drama', 'Comedy'],
     logline: 'A kitchen runs on noise, debt and the hope of one clean service.',
-    art: ['#5a1f1f', '#210a0a'],
+    art: ['#a33636', '#210a0a'],
   },
   {
     id: 'only-murders',
@@ -119,7 +118,7 @@ export const catalogTitles: CatalogTitle[] = [
     runtime: '7 seasons',
     genres: ['Comedy', 'Mystery'],
     logline: 'Three neighbours with one podcast and far too many suspects.',
-    art: ['#1f4536', '#0a1a14'],
+    art: ['#2e7d5c', '#0a1a14'],
   },
   {
     id: 'shogun',
@@ -131,7 +130,7 @@ export const catalogTitles: CatalogTitle[] = [
     runtime: '2 seasons',
     genres: ['Drama', 'History'],
     logline: 'An English sailor washes ashore into a war of succession.',
-    art: ['#43304a', '#17101c'],
+    art: ['#7b5591', '#17101c'],
   },
   {
     id: 'mnf-w14',
@@ -143,7 +142,7 @@ export const catalogTitles: CatalogTitle[] = [
     runtime: 'Live now',
     genres: ['NFL', 'Live'],
     logline: 'Division lead on the line in the second half.',
-    art: ['#0b3d2e', '#04150f'],
+    art: ['#12805f', '#04150f'],
     badge: 'Live',
     startsAt: 'Second quarter',
   },
@@ -157,7 +156,7 @@ export const catalogTitles: CatalogTitle[] = [
     runtime: 'Live now',
     genres: ['NBA', 'Live'],
     logline: 'Tip-off from Madison Square Garden.',
-    art: ['#243a7a', '#0b1330'],
+    art: ['#3f62cf', '#0b1330'],
     badge: 'Live',
     startsAt: 'First quarter',
   },
@@ -171,7 +170,7 @@ export const catalogTitles: CatalogTitle[] = [
     runtime: 'Dec 19',
     genres: ['NCAAF', 'Live'],
     logline: 'Four campus sites, one bracket.',
-    art: ['#6b4a12', '#241706'],
+    art: ['#c08a24', '#241706'],
     startsAt: 'Fri 7:30p ET',
   },
 ]

@@ -2,10 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-/**
- * Counts how often the displayed text has changed since mount. The count is the
- * element key, so a changed value remounts one span and replays the flash.
- */
 export function useValueFlash(text: string): { flashKey: number; flashClass: string } {
   const previous = useRef(text)
   const [changes, setChanges] = useState(0)

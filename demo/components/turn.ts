@@ -1,7 +1,6 @@
 import { PIPELINE_STAGES } from '@/pipeline/stages'
 import type { GenerateUiRequest, GenerateUiResponse, StageReport, UiNode } from '@/pipeline/types'
 
-/** What the browser measured for the last two stages, which only the browser can see. */
 export type ClientTiming = {
   renderMs: number
   commitMs: number
@@ -14,7 +13,6 @@ export type TurnOutcome =
   | { kind: 'failed'; message: string }
   | { kind: 'answered'; response: GenerateUiResponse }
 
-/** One trip through the pipeline: what was asked, what came back, what the browser timed. */
 export type Turn = {
   id: string
   prompt: string
@@ -41,10 +39,6 @@ export function totalMs(stages: readonly StageReport[]): number {
   return stages.reduce((total, stage) => total + stage.ms, 0)
 }
 
-/**
- * The one place a stage's status, timing and detail line come from, so the chat strip
- * and the inspector can never disagree. Always in PIPELINE_STAGES order.
- */
 export function stageReports(turn: Turn | null): StageReport[] {
   return PIPELINE_STAGES.map<StageReport>(({ id }) => {
     if (!turn) return { id, status: 'pending', ms: 0, detail: 'Nothing has run yet.' }

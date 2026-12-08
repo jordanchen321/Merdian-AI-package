@@ -22,7 +22,6 @@ const decimal = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 
 const percent = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 })
 
-/** Coerces a numeric string too, so a number that arrived as text still formats. */
 export function asNumber(value: unknown): number | null {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null
   if (typeof value === 'string' && value.trim() !== '') {
@@ -46,7 +45,6 @@ function formatText(value: unknown): string {
   return DASH
 }
 
-/** 0.942 and 94.2 both read as 94.2%: a magnitude at or below 1 is a fraction. */
 function formatPercent(value: number): string {
   const scaled = Math.abs(value) <= 1 ? value * 100 : value
   return `${percent.format(scaled)}%`
@@ -126,7 +124,6 @@ export function badgeClass(tone: Tone): string {
   return `inline-flex items-center whitespace-nowrap rounded-full border bg-surface-hover px-2 py-0.5 text-xs font-medium ${PILL_BY_TONE[tone]}`
 }
 
-/** `ytdIncome` reads as `Ytd Income`, for the components that only have raw keys. */
 export function humanizeKey(key: string): string {
   const spaced = key
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')

@@ -1,5 +1,5 @@
 import { COMPONENT_NAMES, isComponentName, registry, type ComponentName } from './registry'
-import { isRecord, resolveDataPath, valueKind } from './resolveDataPath'
+import { isRecord, resolveBinding, valueKind } from './resolveDataPath'
 import type {
   NodeDefinition,
   UiNode,
@@ -10,21 +10,17 @@ import type {
 
 type AddIssue = (stage: ValidationStage, nodePath: string, message: string) => void
 
-/** A node that cleared the shape pass. `props` is filled by the props pass. */
 type Shaped = {
   nodePath: string
   component: ComponentName
   def: NodeDefinition
   dataPath: string | null
+  pick: string[] | null
   emitted: Record<string, unknown>
   props: Record<string, unknown>
   children: Shaped[]
 }
 
-/**
- * Shape, then props, then bindings. Every pass runs, so one call reports everything
- * wrong with the tree instead of only the first thing.
- */
 export function validateUiTree(raw: unknown, data: unknown): ValidationResult {
   const issues: ValidationIssue[] = []
   const add: AddIssue = (stage, nodePath, message) => {
@@ -57,10 +53,11 @@ export function validateUiTree(raw: unknown, data: unknown): ValidationResult {
   }
 
   for (const node of nodes) {
-    if (node.def.kind !== 'data' || node.dataPath === null) continue
-    const resolved = resolveDataPath(data, node.dataPath)
+    if (node.def.kind !== 'data') continue
+    if (node.dataPath === null && node.pick === null) continue
+    const resolved = resolveBinding(data, node)
     if (!resolved.ok) {
-      add('binding', node.nodePath, `dataPath \`${node.dataPath}\` does not resolve: ${resolved.reason}`)
+      add('binding', node.nodePath, `${bindingLabel(node)} does not resolve: ${resolved.reason}`)
       continue
     }
     const parsed = node.def.data.safeParse(resolved.value)
@@ -69,7 +66,7 @@ export function validateUiTree(raw: unknown, data: unknown): ValidationResult {
       add(
         'binding',
         node.nodePath,
-        `\`${node.dataPath}\` resolved to ${valueKind(resolved.value)}, which \`${node.component}\` cannot read: ${propsMessage(issue.path, issue.message)}`
+        `${bindingLabel(node)} resolved to ${valueKind(resolved.value)}, which \`${node.component}\` cannot read: ${propsMessage(issue.path, issue.message)}`
       )
     }
   }
@@ -99,11 +96,21 @@ function shapeNode(raw: unknown, nodePath: string, add: AddIssue): Shaped | null
   if (!isRecord(emitted)) add('shape', nodePath, `props must be an object, found ${valueKind(raw.props)}`)
 
   const dataPath = typeof raw.dataPath === 'string' && raw.dataPath.trim() !== '' ? raw.dataPath.trim() : null
-  if (def.kind === 'data' && dataPath === null) {
-    add('shape', nodePath, `\`${component}\` reads the dataset, so it needs a dataPath`)
-  }
-  if (def.kind !== 'data' && raw.dataPath !== undefined) {
-    add('shape', nodePath, `\`${component}\` is a ${def.kind} component, so it must not carry a dataPath`)
+  const pick = shapePick(raw.pick, nodePath, add)
+  if (def.kind === 'data') {
+    if (dataPath === null && pick === null) {
+      add('shape', nodePath, `\`${component}\` reads the dataset, so it needs a dataPath or a pick`)
+    }
+    if (dataPath !== null && pick !== null) {
+      add('shape', nodePath, `\`${component}\` carries both a dataPath and a pick; a node names its data once`)
+    }
+  } else {
+    if (raw.dataPath !== undefined) {
+      add('shape', nodePath, `\`${component}\` is a ${def.kind} component, so it must not carry a dataPath`)
+    }
+    if (raw.pick !== undefined) {
+      add('shape', nodePath, `\`${component}\` is a ${def.kind} component, so it must not carry a pick`)
+    }
   }
 
   const children: Shaped[] = []
@@ -125,10 +132,29 @@ function shapeNode(raw: unknown, nodePath: string, add: AddIssue): Shaped | null
     component,
     def,
     dataPath,
+    pick,
     emitted: isRecord(emitted) ? emitted : {},
     props: {},
     children,
   }
+}
+
+function shapePick(raw: unknown, nodePath: string, add: AddIssue): string[] | null {
+  if (raw === undefined) return null
+  if (!Array.isArray(raw)) {
+    add('shape', nodePath, `pick must be an array of catalog ids, found ${valueKind(raw)}`)
+    return null
+  }
+  const ids = raw.filter((id): id is string => typeof id === 'string' && id.trim() !== '').map((id) => id.trim())
+  if (ids.length !== raw.length) {
+    add('shape', nodePath, 'every entry in pick must be a non-empty catalog id string')
+    return null
+  }
+  if (ids.length === 0) {
+    add('shape', nodePath, 'pick must name at least one catalog id')
+    return null
+  }
+  return ids
 }
 
 function flatten(node: Shaped): Shaped[] {
@@ -139,9 +165,15 @@ function toUiNode(node: Shaped): UiNode {
   return {
     component: node.component,
     dataPath: node.dataPath,
+    pick: node.pick,
     props: node.props,
     children: node.children.map(toUiNode),
   }
+}
+
+function bindingLabel(node: Shaped): string {
+  if (node.pick !== null) return `pick [${node.pick.join(', ')}]`
+  return `dataPath \`${node.dataPath}\``
 }
 
 function propsMessage(path: readonly (string | number)[], message: string): string {

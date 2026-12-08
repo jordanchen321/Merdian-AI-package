@@ -75,15 +75,7 @@ export function GenerativeSurface({ turn, dataset, action, onMeasured }: Generat
     )
   }
 
-  return (
-    <div className="flex flex-col gap-5 px-6 py-6">
-      <div>
-        <h2 className="m-0 text-lg font-semibold">{tree.title}</h2>
-        <p className="m-0 mt-1 text-xs text-muted">{tree.summary}</p>
-      </div>
-      {elements}
-    </div>
-  )
+  return <div className="px-6 py-6">{elements}</div>
 }
 
 function Centered({

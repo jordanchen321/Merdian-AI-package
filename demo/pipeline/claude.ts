@@ -23,10 +23,6 @@ export function hasClaudeKey(): boolean {
   return (process.env.ANTHROPIC_API_KEY ?? '').trim() !== ''
 }
 
-/**
- * The model boundary. The key, the HTTP call and the answer's text are all untrusted,
- * so every failure comes back as a result and nothing crosses this function as a throw.
- */
 export async function callClaude(input: { data: unknown; messages: ClaudeTurn[] }): Promise<ClaudeResult> {
   const apiKey = (process.env.ANTHROPIC_API_KEY ?? '').trim()
   if (apiKey === '') return { ok: false, error: 'ANTHROPIC_API_KEY is not set' }
@@ -50,7 +46,11 @@ export async function callClaude(input: { data: unknown; messages: ClaudeTurn[] 
     })
 
     if (!response.ok) {
-      return { ok: false, error: `the API answered ${response.status} ${response.statusText}`.trimEnd() }
+      const detail = await apiErrorMessage(response)
+      return {
+        ok: false,
+        error: `the API answered ${response.status}${detail === null ? '' : `: ${detail}`}`,
+      }
     }
 
     const payload: unknown = await response.json()
@@ -82,7 +82,6 @@ function parseTree(text: string): { value: unknown } | null {
   return null
 }
 
-/** The text as sent, then the same text cut down to its outermost braces. */
 function candidates(text: string): string[] {
   const trimmed = text.trim()
   const unfenced = trimmed.startsWith('```')
@@ -98,6 +97,19 @@ function candidates(text: string): string[] {
 function tryParse(text: string): { value: unknown } | null {
   try {
     return { value: JSON.parse(text) }
+  } catch {
+    return null
+  }
+}
+
+async function apiErrorMessage(response: Response): Promise<string | null> {
+  try {
+    const body: unknown = await response.json()
+    if (typeof body !== 'object' || body === null) return null
+    const error = (body as { error?: unknown }).error
+    if (typeof error !== 'object' || error === null) return null
+    const message = (error as { message?: unknown }).message
+    return typeof message === 'string' ? message : null
   } catch {
     return null
   }

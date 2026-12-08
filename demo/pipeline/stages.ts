@@ -1,6 +1,5 @@
 import type { StageId } from './types'
 
-/** The pipeline the demo shows, one entry per step, in order. */
 export const PIPELINE_STAGES: readonly { id: StageId; label: string; blurb: string }[] = [
   { id: 'request', label: 'Request', blurb: 'Typed into the chat dock and posted to the route handler.' },
   { id: 'model', label: 'Claude call', blurb: 'Request plus the generated skills file. Claude answers with a JSON tree.' },

@@ -1,11 +1,6 @@
 import type { UiTree } from './types'
 import { validateUiTree } from './validate'
 
-/**
- * The browse screen, written the way the model writes one. It goes through the same
- * validator as a model answer, so a mistyped dataPath here fails at startup rather
- * than rendering an empty row.
- */
 const rawHomeTree = {
   title: 'Home',
   summary: 'Picked up where you left off, plus what is live right now.',

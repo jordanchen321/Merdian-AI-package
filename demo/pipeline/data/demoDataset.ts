@@ -51,11 +51,6 @@ export const demoDataset: DemoDataset = {
 
 const PROGRESS_STEP = 4
 
-/**
- * One telemetry poll. Playback and subscriber numbers move, a live game joins the
- * slate, and continue-watching progress advances. The demo re-renders the same tree
- * against the result, so React rewrites only the values that changed.
- */
 export function applyTelemetryTick(current: DemoDataset): DemoDataset {
   return {
     ...current,

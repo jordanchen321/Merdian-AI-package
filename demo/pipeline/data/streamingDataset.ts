@@ -333,11 +333,6 @@ const ARRIVING_EVENT: LiveEvent = {
   status: 'live',
 }
 
-/**
- * One telemetry poll. Concurrency, failure rates and net adds move, and a second
- * live event joins the slate. The demo re-renders the same tree against the result,
- * so React rewrites only the values that changed.
- */
 export function applyTelemetryTick(current: StreamingDataset): StreamingDataset {
   const alreadyArrived = current.liveEvents.some((event) => event.event === ARRIVING_EVENT.event)
   const round = (value: number, places: number) => Number(value.toFixed(places))

@@ -3,10 +3,6 @@ import { isRecord, valueKind } from './resolveDataPath'
 const ROOT = '$'
 const SAMPLE_LIMIT = 44
 
-/**
- * Catalogs every dataPath the dataset offers, one per line, with its type and a sample.
- * Generated from the value itself, so a new dataset shape needs no edit here.
- */
 export function describeDataset(data: unknown): string {
   const lines: string[] = []
   describe(data, ROOT, lines)
