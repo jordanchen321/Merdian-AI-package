@@ -91,10 +91,10 @@ The dataPath catalog in the prompt is generated from the dataset by
 [pipeline/describeDataset.ts](pipeline/describeDataset.ts), so the model is told the paths that exist
 rather than guessing them, and swapping the dataset needs no prompt edit.
 
-Artwork is resolved by [scripts/fetch-art.ts](scripts/fetch-art.ts), not committed. Series key art
-is loaded at runtime from the TVmaze CDN, which is free and keyless, so no studio artwork is stored
-in this repo. Films and live events fall back to a freely licensed Wikimedia Commons photograph
-under `public/art`. [public/art/CREDITS.md](public/art/CREDITS.md) names the source of every image,
+Artwork is resolved by [scripts/fetch-art.ts](scripts/fetch-art.ts), not committed. Every series
+loads its key art at runtime from the TVmaze CDN, which is free and keyless, so no studio artwork
+is stored in this repo. Live fixtures have no key art of their own, so those three use a freely
+licensed Wikimedia Commons sport photograph under `public/art`. [public/art/CREDITS.md](public/art/CREDITS.md) names the source of every image,
 and rerunning the script with a title id re-rolls just that card.
 
 The Telemetry tick control changes the data without calling the model. The same tree re-renders,

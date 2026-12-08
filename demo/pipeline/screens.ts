@@ -49,13 +49,13 @@ const watchlist: Screen['raw'] = {
       },
       {
         component: 'rail',
-        pick: ['moana-3', 'shogun', 'only-murders', 'percy-s3'],
+        pick: ['gravity-falls', 'shogun', 'only-murders', 'percy-s3'],
         props: { label: 'Saved for later' },
       },
       {
         component: 'timeBudget',
-        pick: ['bluey', 'bear-s5', 'only-murders', 'moana-3'],
-        props: { minutes: 60, label: 'What fits in an hour' },
+        pick: ['bluey', 'bear-s5', 'only-murders', 'shogun'],
+        props: { minutes: 45, label: 'What fits before bed' },
       },
     ],
   },

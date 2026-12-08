@@ -117,9 +117,9 @@ export const streamingDataset: StreamingDataset = {
       status: 'live',
     },
     {
-      title: 'Moana 3',
+      title: 'Phineas and Ferb',
       service: 'Disney+',
-      category: 'Feature film',
+      category: 'Original series',
       premiere: '2026-11-27',
       hoursStreamedM: 286.5,
       completionRate: 0.84,

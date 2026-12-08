@@ -31,13 +31,13 @@ const SHOWS: Record<string, string> = {
   'bear-s5': 'The Bear',
   'only-murders': 'Only Murders in the Building',
   shogun: 'Shogun',
+  'phineas-ferb': 'Phineas and Ferb',
+  'gravity-falls': 'Gravity Falls',
 }
 
 const PHOTOS: Record<string, string> = {
-  'moana-3': 'ocean sunset horizon',
-  'inside-out-2': 'colourful abstract light long exposure',
-  'mnf-w14': 'american football stadium night',
-  'heat-knicks': 'basketball arena court',
+  'mnf-w14': 'NFL Pro Bowl football stadium',
+  'heat-knicks': 'NBA All-Star basketball arena',
   'cfp-r1': 'football stadium crowd daytime',
 }
 
@@ -83,6 +83,7 @@ async function main(): Promise<void> {
 async function resolve(id: string): Promise<Artwork | null> {
   const show = SHOWS[id]
   if (show !== undefined) return fromTvmaze(id, show)
+
   const query = PHOTOS[id]
   if (query !== undefined) return fromCommons(id, query)
   return null
@@ -181,6 +182,10 @@ function merge(fresh: readonly Artwork[]): Artwork[] {
     }
   }
   for (const art of fresh) held.set(art.id, art)
+
+  const live = new Set(catalogTitles.map((title) => title.id))
+  for (const id of held.keys()) if (!live.has(id)) held.delete(id)
+
   return [...held.values()].sort((left, right) => left.id.localeCompare(right.id))
 }
 
@@ -208,10 +213,14 @@ function writeArtwork(all: readonly Artwork[]): void {
   const credits = [
     '# Artwork credits',
     '',
-    'Series key art is loaded at runtime from the [TVmaze](https://www.tvmaze.com) CDN. This',
-    'demo stores no studio artwork, and is unaffiliated with and unendorsed by TVmaze or any',
-    'rights holder. Films and live events use freely licensed Wikimedia Commons photographs,',
-    'which do not depict the titles they stand in for. The catalog itself is synthetic.',
+    'Artwork is loaded at runtime from the CDN of each source. This demo stores no studio',
+    'artwork and is unaffiliated with, and unendorsed by, any rights holder.',
+    '',
+    '- Series key art comes from [TVmaze](https://www.tvmaze.com), which is free and keyless.',
+    '- Live events have no key art, so they use freely licensed Wikimedia Commons sport',
+    '  photographs, which do not depict the specific fixtures they stand in for.',
+    '',
+    'The catalog itself is synthetic.',
     '',
     'Rerun `npx tsx scripts/fetch-art.ts` to refresh all of it, or pass ids to refresh those.',
     '',

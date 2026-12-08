@@ -28,18 +28,18 @@
     "credit": "Levi's Stadium 2015 (1846039).jpg — Robert Hernandez Villalta — CC0"
   },
   {
+    "id": "gravity-falls",
+    "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/223/558001.jpg",
+    "poster": "https://static.tvmaze.com/uploads/images/original_untouched/2/6140.jpg",
+    "source": "TVmaze",
+    "credit": "Gravity Falls on TVmaze"
+  },
+  {
     "id": "heat-knicks",
     "backdrop": "/art/heat-knicks.jpg",
     "poster": "/art/heat-knicks.jpg",
     "source": "Wikimedia Commons",
-    "credit": "John Paul Jones Arena HDR.jpg — Bob Mical — CC BY 2.0"
-  },
-  {
-    "id": "inside-out-2",
-    "backdrop": "/art/inside-out-2.jpg",
-    "poster": "/art/inside-out-2.jpg",
-    "source": "Wikimedia Commons",
-    "credit": "The Stars Streak Overhead.jpg — ESO/B. Tafreshi (twanight.org) — CC BY 4.0"
+    "credit": "NBA All-Star 2022 Cleveland Celebrity Game (51914945201).jpg — Erik Drost — CC BY 2.0"
   },
   {
     "id": "mandalorian",
@@ -53,14 +53,7 @@
     "backdrop": "/art/mnf-w14.jpg",
     "poster": "/art/mnf-w14.jpg",
     "source": "Wikimedia Commons",
-    "credit": "Multnomah Stadium 1973-02.jpg — The U.S. National Archives — No restrictions"
-  },
-  {
-    "id": "moana-3",
-    "backdrop": "/art/moana-3.jpg",
-    "poster": "/art/moana-3.jpg",
-    "source": "Wikimedia Commons",
-    "credit": "Ocean coast at sunset (Unsplash).jpg — Grace Caadiang gracetan — CC0"
+    "credit": "Flickr - Official U.S. Navy Imagery - NFL Pro Bowl players practice..jpg — U.S. Navy photo by Mass Communication Specialist 1st Class John M. Hageman — Public domain"
   },
   {
     "id": "only-murders",
@@ -75,6 +68,13 @@
     "poster": "https://static.tvmaze.com/uploads/images/original_untouched/601/1504759.jpg",
     "source": "TVmaze",
     "credit": "Percy Jackson and the Olympians on TVmaze"
+  },
+  {
+    "id": "phineas-ferb",
+    "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/223/558648.jpg",
+    "poster": "https://static.tvmaze.com/uploads/images/original_untouched/595/1489325.jpg",
+    "source": "TVmaze",
+    "credit": "Phineas and Ferb on TVmaze"
   },
   {
     "id": "shogun",

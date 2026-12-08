@@ -144,7 +144,7 @@ These use this demo's dataset; read the dataset catalog for the paths you may us
       { "component": "heading", "props": { "text": "Thirty minutes, nothing heavy", "level": 1 } },
       {
         "component": "rail",
-        "pick": ["bluey", "percy-s3", "moana-3"],
+        "pick": ["bluey", "percy-s3", "phineas-ferb"],
         "props": { "label": "Short and gentle" }
       }
     ]

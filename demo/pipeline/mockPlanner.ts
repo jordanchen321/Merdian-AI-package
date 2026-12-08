@@ -74,12 +74,12 @@ export const mockPlans = {
           {
             component: 'text',
             props: {
-              text: 'Only Murders and The Bear both run in half-hour episodes. Inside Out 2 is the longer one, if you have the evening.',
+              text: 'Only Murders and The Bear both run in half-hour episodes, so either one finishes well inside the window.',
             },
           },
           {
             component: 'rail',
-            pick: ['only-murders', 'bear-s5', 'inside-out-2'],
+            pick: ['only-murders', 'bear-s5'],
             props: { label: 'Funny and short' },
           },
         ],
@@ -185,7 +185,7 @@ export const mockPlans = {
   },
 
   signups: {
-    assistantMessage: 'Andor S3 drove 318K attributed signups, ahead of Moana 3 at 241K, against a 190M quarter target.',
+    assistantMessage: 'Andor S3 drove 318K attributed signups, ahead of Phineas and Ferb at 241K, against a 190M quarter target.',
     tree: {
       title: 'What drives signups',
       summary: 'Signups attributed to each title, and how close the subscriber base is to the quarter target.',

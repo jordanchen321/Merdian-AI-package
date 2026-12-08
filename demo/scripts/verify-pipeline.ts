@@ -22,7 +22,7 @@ Object.assign(globalThis, { React })
 
 const RENDERED_VALUE: Record<string, string> = {
   viewer: 'A reluctant spy becomes the architect of a rebellion.',
-  comedy: 'Inside Out 2',
+  comedy: 'Only Murders in the Building',
   family: 'A blue heeler puppy turns an ordinary afternoon into an adventure.',
   live: 'Monday Night Football, Week 14',
   playback: 'Game console',
