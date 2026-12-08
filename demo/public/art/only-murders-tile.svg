@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="Only Murders in the Building">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2e7d5c"/>
+      <stop offset="100%" stop-color="#0a1a14"/>
+    </linearGradient>
+    <linearGradient id="scrim" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#04070f" stop-opacity="0.92"/>
+      <stop offset="55%" stop-color="#04070f" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#04070f" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="noise"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.07"/></feComponentTransfer>
+      <feBlend in2="SourceGraphic" mode="overlay"/>
+    </filter>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <g><rect x="5" y="-20" width="61" height="400" fill="#2e7d5c" fill-opacity="0.07" transform="rotate(12 5 180)"/><rect x="111.66666666666667" y="-20" width="61" height="400" fill="#2e7d5c" fill-opacity="0.07" transform="rotate(12 111.66666666666667 180)"/><rect x="218.33333333333334" y="-20" width="61" height="400" fill="#2e7d5c" fill-opacity="0.07" transform="rotate(12 218.33333333333334 180)"/><rect x="325" y="-20" width="61" height="400" fill="#2e7d5c" fill-opacity="0.07" transform="rotate(12 325 180)"/><rect x="431.6666666666667" y="-20" width="61" height="400" fill="#2e7d5c" fill-opacity="0.07" transform="rotate(12 431.6666666666667 180)"/><rect x="538.3333333333334" y="-20" width="61" height="400" fill="#2e7d5c" fill-opacity="0.07" transform="rotate(12 538.3333333333334 180)"/></g>
+  <rect width="640" height="360" fill="url(#scrim)"/>
+  <rect width="640" height="360" filter="url(#grain)" fill="transparent"/>
+  <text x="44.800000000000004" y="216" fill="#ffffff" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="46" font-weight="800" letter-spacing="-0.02em"><tspan x="44.800000000000004" dy="0">ONLY MURDERS</tspan><tspan x="44.800000000000004" dy="46.92">IN THE BUILDING</tspan></text>
+  <text x="44.800000000000004" y="266.4" fill="#ffffff" fill-opacity="0.65" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.799999999999999" font-weight="600" letter-spacing="0.18em">HULU</text>
+</svg>

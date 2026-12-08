@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760" role="img" aria-label="The Bear">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#a33636"/>
+      <stop offset="100%" stop-color="#210a0a"/>
+    </linearGradient>
+    <linearGradient id="scrim" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#04070f" stop-opacity="0.92"/>
+      <stop offset="55%" stop-color="#04070f" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#04070f" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="noise"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.07"/></feComponentTransfer>
+      <feBlend in2="SourceGraphic" mode="overlay"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="760" fill="url(#bg)"/>
+  <g><rect x="13" y="-20" width="29" height="800" fill="#a33636" fill-opacity="0.07" transform="rotate(12 13 380)"/><rect x="279.6666666666667" y="-20" width="29" height="800" fill="#a33636" fill-opacity="0.07" transform="rotate(12 279.6666666666667 380)"/><rect x="546.3333333333334" y="-20" width="29" height="800" fill="#a33636" fill-opacity="0.07" transform="rotate(12 546.3333333333334 380)"/><rect x="813" y="-20" width="29" height="800" fill="#a33636" fill-opacity="0.07" transform="rotate(12 813 380)"/><rect x="1079.6666666666667" y="-20" width="29" height="800" fill="#a33636" fill-opacity="0.07" transform="rotate(12 1079.6666666666667 380)"/><rect x="1346.3333333333335" y="-20" width="29" height="800" fill="#a33636" fill-opacity="0.07" transform="rotate(12 1346.3333333333335 380)"/></g>
+  
+  <rect width="1600" height="760" filter="url(#grain)" fill="transparent"/>
+  
+</svg>

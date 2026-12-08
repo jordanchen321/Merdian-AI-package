@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760" role="img" aria-label="Inside Out 2">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6a4fc4"/>
+      <stop offset="100%" stop-color="#150f2e"/>
+    </linearGradient>
+    <linearGradient id="scrim" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#04070f" stop-opacity="0.92"/>
+      <stop offset="55%" stop-color="#04070f" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#04070f" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="noise"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.07"/></feComponentTransfer>
+      <feBlend in2="SourceGraphic" mode="overlay"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="760" fill="url(#bg)"/>
+  <g><circle cx="1030" cy="710" r="34" fill="#6a4fc4" fill-opacity="0.20"/><circle cx="840" cy="160" r="74" fill="#6a4fc4" fill-opacity="0.20"/><circle cx="650" cy="370" r="44" fill="#6a4fc4" fill-opacity="0.20"/><circle cx="460" cy="580" r="84" fill="#6a4fc4" fill-opacity="0.20"/><circle cx="270" cy="30" r="54" fill="#6a4fc4" fill-opacity="0.20"/><circle cx="80" cy="240" r="24" fill="#6a4fc4" fill-opacity="0.20"/><circle cx="1490" cy="450" r="64" fill="#6a4fc4" fill-opacity="0.20"/><circle cx="1300" cy="660" r="34" fill="#6a4fc4" fill-opacity="0.20"/><circle cx="1110" cy="110" r="74" fill="#6a4fc4" fill-opacity="0.20"/></g>
+  
+  <rect width="1600" height="760" filter="url(#grain)" fill="transparent"/>
+  
+</svg>
