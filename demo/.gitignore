@@ -4,3 +4,4 @@ node_modules
 tsconfig.tsbuildinfo
 shots/
 *.log
+next-env.d.ts
