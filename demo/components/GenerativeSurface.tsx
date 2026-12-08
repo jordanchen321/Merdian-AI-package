@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef } from 'react'
 
 import type { DemoDataset } from '@/pipeline/data/demoDataset'
-import { buildHomeTree } from '@/pipeline/homeTree'
+import { buildScreen, type ScreenId } from '@/pipeline/screens'
 import { registry } from '@/pipeline/registry'
 import { renderUiTree } from '@/pipeline/render'
 import type { UiNode } from '@/pipeline/types'
@@ -29,13 +29,14 @@ function leadsWithBleed(node: UiNode): boolean {
 }
 
 type GenerativeSurfaceProps = {
+  screen: ScreenId
   turn: Turn | null
   dataset: DemoDataset
   action: SurfaceAction
   onMeasured: (turnId: string, timing: ClientTiming) => void
 }
 
-export function GenerativeSurface({ turn, dataset, action, onMeasured }: GenerativeSurfaceProps) {
+export function GenerativeSurface({ screen, turn, dataset, action, onMeasured }: GenerativeSurfaceProps) {
   const response = responseOf(turn)
   const tree = response?.tree ?? null
 
@@ -60,8 +61,8 @@ export function GenerativeSurface({ turn, dataset, action, onMeasured }: Generat
   })
 
   if (!turn) {
-    const home = buildHomeTree(dataset)
-    return <div className={surfaceClass(home.root)}>{renderUiTree(home, dataset)}</div>
+    const chosen = buildScreen(screen, dataset)
+    return <div className={surfaceClass(chosen.root)}>{renderUiTree(chosen, dataset)}</div>
   }
 
   if (turn.outcome.kind === 'pending') {

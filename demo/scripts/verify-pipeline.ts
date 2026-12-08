@@ -9,6 +9,7 @@ import { generateUiTree } from '../pipeline/generateUiTree'
 import { brokenPlan, mockPlans } from '../pipeline/mockPlanner'
 import { COMPONENT_NAMES, registry, type ComponentName } from '../pipeline/registry'
 import { renderUiTree } from '../pipeline/render'
+import { SCREENS, buildScreen } from '../pipeline/screens'
 import { isRecord, resolveDataPath } from '../pipeline/resolveDataPath'
 import { buildSkillsPrompt } from '../pipeline/skills/buildSkillsPrompt'
 import { validateUiTree } from '../pipeline/validate'
@@ -44,6 +45,7 @@ const CHECKS: readonly (readonly [string, Check])[] = [
   ['resolveDataPath walks keys, indices and misses', checkResolveDataPath],
   ['pick composes a rail from catalog ids, and bad picks fail', checkPick],
   ['every registry component validates and renders', checkEveryComponent],
+  ['every nav screen builds and renders', checkScreens],
   ['describeDataset lists only paths that resolve', checkDescribeDataset],
   ['buildSkillsPrompt carries every registry component', checkSkillsPrompt],
   ['the Claude request body is built correctly', checkClaudeRequest],
@@ -271,6 +273,36 @@ function checkEveryComponent(): string | null {
     if (!markup.includes(sample.expect)) {
       return `${name} rendered without \`${sample.expect}\`, so it drew nothing of its own`
     }
+  }
+  return null
+}
+
+const SCREEN_EXPECTS: Record<string, string> = {
+  browse: 'Continue watching',
+  watchlist: 'Saved for later',
+  // React escapes the apostrophe in the rendered label, so match the part that survives.
+  sport: 'slate',
+}
+
+function checkScreens(): string | null {
+  if (SCREENS.length === 0) return 'the nav has no screens'
+
+  for (const screen of SCREENS) {
+    const expected = SCREEN_EXPECTS[screen.id]
+    if (expected === undefined) return `${screen.id} has no expected text in this script`
+
+    let tree
+    try {
+      tree = buildScreen(screen.id, demoDataset)
+    } catch (error) {
+      return `${screen.id} did not build: ${error instanceof Error ? error.message : String(error)}`
+    }
+
+    const element = renderUiTree(tree, demoDataset)
+    if (!isValidElement(element)) return `${screen.id} rendered no React element`
+    const markup = renderToStaticMarkup(element)
+    if (!markup.includes(expected)) return `${screen.id} rendered without \`${expected}\``
+    if (screen.label.trim() === '') return `${screen.id} has no nav label`
   }
   return null
 }

@@ -8,6 +8,7 @@ import { GenerativeSurface, type SurfaceAction } from '@/components/GenerativeSu
 import { PipelineInspector } from '@/components/PipelineInspector'
 import { SideNav } from '@/components/SideNav'
 import { createTurn, requestUi, responseOf, type ClientTiming, type Turn } from '@/components/turn'
+import type { ScreenId } from '@/pipeline/screens'
 
 import {
   applyTelemetryTick,
@@ -26,6 +27,8 @@ export default function Page() {
   const [tickCount, setTickCount] = useState(0)
   const [assistantOpen, setAssistantOpen] = useState(true)
   const [inspectorOpen, setInspectorOpen] = useState(false)
+  const [screen, setScreen] = useState<ScreenId>('browse')
+  const [searchSeq, setSearchSeq] = useState(0)
 
   const busy = turns.some((turn) => turn.outcome.kind === 'pending')
   const activeTurn = turns.find((turn) => turn.id === activeTurnId) ?? null
@@ -45,6 +48,17 @@ export default function Page() {
     setTurns((prev) => prev.map((turn) => (turn.id === turnId ? { ...turn, timing } : turn)))
   }, [])
 
+  const selectScreen = useCallback((id: ScreenId) => {
+    setScreen(id)
+    setActiveTurnId(null)
+    setAction((prev) => ({ kind: 'turn', seq: prev.seq + 1 }))
+  }, [])
+
+  const search = useCallback(() => {
+    setAssistantOpen(true)
+    setSearchSeq((seq) => seq + 1)
+  }, [])
+
   function telemetryTick() {
     setDataset((current) => applyTelemetryTick(current))
     setTickCount((count) => count + 1)
@@ -57,7 +71,11 @@ export default function Page() {
         <SideNav
           appName={dataset.app.name}
           profile={dataset.app.profile}
+          screen={screen}
+          showingTurn={activeTurn !== null}
           assistantOpen={assistantOpen}
+          onSelectScreen={selectScreen}
+          onSearch={search}
           onToggleAssistant={() => setAssistantOpen((open) => !open)}
         />
 
@@ -104,6 +122,7 @@ export default function Page() {
             </div>
 
             <GenerativeSurface
+              screen={screen}
               turn={activeTurn}
               dataset={dataset}
               action={action}
@@ -128,6 +147,7 @@ export default function Page() {
             busy={busy}
             onSubmit={(prompt) => void ask(prompt)}
             onSelectTurn={(turnId) => setActiveTurnId(turnId)}
+            focusSeq={searchSeq}
           />
         )}
       </div>

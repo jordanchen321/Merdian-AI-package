@@ -58,11 +58,21 @@ mock. To use the real model, copy `.env.local.example` to `.env.local` and set `
 npm run verify
 ```
 
-Nine checks covering tree validation, the three validation passes, path resolution, pick binding,
-a sample tree per registry component, the generated skills prompt, the Claude request body with no
-network call, and the repair round trip. It prints one line per check and exits non-zero on a
+Ten checks covering tree validation, the three validation passes, path resolution, pick binding,
+a sample tree per registry component, every nav screen, the generated skills prompt, the Claude
+request body with no network call, and the repair round trip. It prints one line per check and exits non-zero on a
 failure. The per-component check fails when a component is added without a sample, so the registry
-cannot grow an entry that was never proved to render.
+cannot grow an entry that was never proved to render, and the screen check does the same for the
+nav.
+
+```bash
+npx tsx scripts/verify-nav.ts
+```
+
+Five checks that drive the real side nav in a headless browser: each screen button opens its screen
+and marks itself current, Search puts the cursor in the assistant input, and the assistant toggle
+closes and reopens the panel. Needs the dev server running; set `SHOT_BASE` for a port other than
+3100.
 
 ## Things worth looking at
 

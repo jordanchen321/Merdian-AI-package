@@ -1,7 +1,7 @@
 'use client'
 
 import { ArrowUp, Sparkles } from 'lucide-react'
-import { useEffect, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 
 import { StageStrip } from './StageStrip'
 import { fetchModelReadiness, type ModelReadiness } from './turn'
@@ -22,11 +22,19 @@ type ChatDockProps = {
   busy: boolean
   onSubmit: (prompt: string) => void
   onSelectTurn: (turnId: string) => void
+  focusSeq: number
 }
 
-export function ChatDock({ turns, activeTurnId, busy, onSubmit, onSelectTurn }: ChatDockProps) {
+export function ChatDock({ turns, activeTurnId, busy, onSubmit, onSelectTurn, focusSeq }: ChatDockProps) {
   const [input, setInput] = useState('')
   const [readiness, setReadiness] = useState<ModelReadiness | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (focusSeq === 0) return
+    inputRef.current?.focus()
+    inputRef.current?.select()
+  }, [focusSeq])
 
   useEffect(() => {
     let cancelled = false
@@ -162,6 +170,7 @@ export function ChatDock({ turns, activeTurnId, busy, onSubmit, onSelectTurn }: 
           className="flex items-center gap-2 rounded-full border border-border bg-bg px-4 py-2 focus-within:border-accent"
         >
           <input
+            ref={inputRef}
             value={input}
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={onKeyDown}
