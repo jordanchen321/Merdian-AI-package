@@ -1,7 +1,6 @@
 import type { CatalogTitle } from '../data/catalog'
 
 import { KeyArt } from './KeyArt'
-import { CARD_ART } from './surface'
 
 type CompareProps = {
   label?: string
@@ -27,7 +26,7 @@ export function Compare({ label, data }: CompareProps) {
         {data.map((title) => (
           <article
             key={title.id}
-            className={`flex min-w-0 flex-col overflow-hidden rounded-xl ${CARD_ART}`}
+            className="flex min-w-0 flex-col overflow-hidden surface-card-art"
           >
             <KeyArt
               id={title.id}

@@ -3,7 +3,6 @@ import { ChevronRight, Play } from 'lucide-react'
 import type { CatalogTitle } from '../data/catalog'
 
 import { KeyArt } from './KeyArt'
-import { CARD_ART } from './surface'
 
 type SpotlightProps = {
   reason?: string
@@ -13,7 +12,7 @@ type SpotlightProps = {
 
 export function Spotlight({ reason, ctaLabel = 'Play', data }: SpotlightProps) {
   return (
-    <article className={`flex min-w-0 flex-col overflow-hidden rounded-xl sm:flex-row ${CARD_ART}`}>
+    <article className="flex min-w-0 flex-col overflow-hidden sm:flex-row surface-card-art">
       <div className="relative w-full shrink-0 sm:w-[46%]">
         <KeyArt
           id={data.id}

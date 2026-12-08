@@ -2,7 +2,6 @@ import { ShieldCheck } from 'lucide-react'
 
 import type { CatalogTitle } from '../data/catalog'
 import type { Tone } from './format'
-import { CARD } from './surface'
 
 type RatingNoteProps = {
   note?: string
@@ -34,7 +33,7 @@ export function RatingNote({ note, data }: RatingNoteProps) {
   const tone = TONE_BY_RATING[data.rating] ?? 'neutral'
 
   return (
-    <section className={`flex min-w-0 items-start gap-4 rounded-xl p-5 ${CARD}`}>
+    <section className="flex min-w-0 items-start gap-4 p-5 surface-card">
       <span
         className={`flex shrink-0 flex-col items-center justify-center gap-1 rounded-lg border-2 px-3 py-2.5 ${SHIELD_BY_TONE[tone]}`}
       >

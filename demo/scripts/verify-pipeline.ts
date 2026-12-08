@@ -1,8 +1,20 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 import * as React from 'react'
 import { isValidElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { ANTHROPIC_VERSION, CLAUDE_ENDPOINT, callClaude } from '../pipeline/claude'
+import {
+  CORNERS,
+  DEFAULT_APPEARANCE,
+  DENSITY,
+  THEMES,
+  appearanceVars,
+  type Appearance,
+  type ThemeMode,
+} from '../pipeline/appearance'
 import { demoDataset } from '../pipeline/data/demoDataset'
 import { describeDataset } from '../pipeline/describeDataset'
 import { generateUiTree } from '../pipeline/generateUiTree'
@@ -47,7 +59,39 @@ const CHECKS: readonly (readonly [string, Check])[] = [
   ['buildSkillsPrompt carries every registry component', checkSkillsPrompt],
   ['the Claude request body is built correctly', checkClaudeRequest],
   ['one repair call fixes a tree that failed validation', checkRepairCall],
+  ['every theme supplies every variable the stylesheet reads', checkAppearance],
 ]
+
+// The stylesheet reads custom properties that appearanceVars has to supply. Add a var to
+// the CSS and forget a theme and nothing throws: the app just loses a colour on that
+// theme only. This reads both sides and compares them.
+function checkAppearance(): string | null {
+  const css = readFileSync(join(process.cwd(), 'app', 'globals.css'), 'utf8')
+  const read = new Set([...css.matchAll(/var\((--[a-z-]+)\)/g)].map((hit) => hit[1] as string))
+  const rootBlock = css.slice(css.indexOf(':root'), css.indexOf('}', css.indexOf(':root')))
+  const atRoot = new Set([...rootBlock.matchAll(/(--[a-z-]+):/g)].map((hit) => hit[1] as string))
+
+  for (const mode of Object.keys(THEMES) as ThemeMode[]) {
+    const supplied = new Set(Object.keys(appearanceVars({ ...DEFAULT_APPEARANCE, mode })))
+    for (const name of read) {
+      if (!supplied.has(name) && !atRoot.has(name)) {
+        return `the stylesheet reads ${name}, which the ${mode} theme does not supply and :root does not define`
+      }
+    }
+  }
+
+  const widths = new Set(Object.values(DENSITY).map((step) => step.tile))
+  if (widths.size !== Object.keys(DENSITY).length) return 'two densities use the same tile width'
+
+  const radii = new Set(Object.values(CORNERS).map((corner) => corner.tile))
+  if (radii.size !== Object.keys(CORNERS).length) return 'two corner styles use the same tile radius'
+
+  const themed: Appearance = { ...DEFAULT_APPEARANCE, mode: 'noir', density: 'cinematic' }
+  const vars = appearanceVars(themed) as Record<string, string>
+  if (vars['--bg'] !== THEMES.noir.bg) return 'the theme palette did not reach --bg'
+  if (vars['--tile-w'] !== '340px') return `cinematic gave --tile-w ${String(vars['--tile-w'])}`
+  return null
+}
 
 function checkMockTrees(): string | null {
   for (const [name, plan] of Object.entries(mockPlans)) {

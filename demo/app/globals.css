@@ -34,7 +34,7 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background-image: radial-gradient(120% 80% at 50% 0%, #0d1830 0%, #040714 55%);
+  background-image: radial-gradient(120% 80% at 50% 0%, var(--glow) 0%, var(--bg) 55%);
 }
 
 ::selection {
@@ -72,5 +72,96 @@ body::before {
   .animate-node-in,
   .animate-value-flash {
     animation: none;
+  }
+}
+
+/* The registry keeps reaching for two shapes: a card that holds content and a mark that
+   encodes a value. They live here rather than in component class strings because the
+   assistant can retheme the app at runtime, and these have to follow --accent and
+   --radius-card when it does. One definition each, read by every component that needs it. */
+@layer components {
+  /* A dark surface reads as raised from two cues together: a lit edge along the top, where
+     it catches the light, and a shadow that spreads and softens as it falls away. A 1px
+     border gives neither. The wash stops at 96px so a tall card is lit at its head rather
+     than tinted the whole way down. */
+  .surface-card {
+    border: 1px solid rgb(255 255 255 / 0.07);
+    border-radius: var(--radius-card);
+    background-color: var(--surface);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0) 96px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.07),
+      0 1px 2px rgb(0 0 0 / 0.45),
+      0 14px 32px -12px rgb(0 0 0 / 0.8);
+  }
+
+  /* Art carries its own weight, so a card built around it sits higher and skips the wash
+     that would otherwise milk the top of the image. */
+  .surface-card-art {
+    border: 1px solid rgb(255 255 255 / 0.07);
+    border-radius: var(--radius-card);
+    background-color: var(--surface);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 2px 4px rgb(0 0 0 / 0.5),
+      0 22px 48px -16px rgb(0 0 0 / 0.9);
+  }
+
+  /* A callout is an aside inside the reading flow, not a panel laid on top of it, so it
+     takes a shallower shadow and keeps its coloured edge as the loud signal. */
+  .surface-callout {
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.4),
+      0 8px 20px -10px rgb(0 0 0 / 0.7);
+  }
+
+  /* A tile is the one surface that leaves the page when you point at it, so its shadow
+     deepens as it rises. The row clips what overflows it, so the raised shadow stays
+     inside the padding Rail leaves below each tile. */
+  .surface-tile {
+    border-radius: var(--radius-tile);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.55);
+  }
+
+  .surface-tile:hover,
+  .surface-tile:focus-visible {
+    box-shadow: 0 14px 30px rgb(0 0 0 / 0.8);
+  }
+
+  /* A bar is read by length, so it wants a channel it visibly sits inside rather than a
+     lighter rectangle behind it. */
+  .value-track {
+    background-color: rgb(0 0 0 / 0.3);
+    box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.6);
+  }
+
+  /* One flat fill of the accent is half of what makes a chart look generated. A gradient
+     along the bar with a glow at its end gives the eye an edge to land on, and both ends
+     are mixed from --accent so a retheme carries the data marks with it. */
+  .value-mark {
+    background-image: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--accent) 78%, #000),
+      color-mix(in srgb, var(--accent) 62%, #fff)
+    );
+    box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  .value-mark-muted {
+    background-image: linear-gradient(90deg, #2a3650, #46577a);
+  }
+
+  /* A bar that runs behind its own label has to stay quiet enough to read through, so it
+     tints the row rather than painting over it. */
+  .value-mark-soft {
+    background-image: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--accent) 60%, transparent),
+      color-mix(in srgb, var(--accent) 24%, transparent)
+    );
+  }
+
+  .value-mark-soft-muted {
+    background-image: linear-gradient(90deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.03));
   }
 }

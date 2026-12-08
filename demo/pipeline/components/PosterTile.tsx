@@ -1,7 +1,9 @@
+'use client'
+
+import { DENSITY, useAppearance } from '../appearance'
 import type { CatalogTitle } from '../data/catalog'
 
 import { KeyArt } from './KeyArt'
-import { TILE } from './surface'
 
 export function PosterTile({
   showProgress = false,
@@ -10,6 +12,9 @@ export function PosterTile({
   showProgress?: boolean
   data: CatalogTitle
 }) {
+  // `sizes` is what tells the optimizer which width to cut, so it has to track the
+  // density the viewer is actually on rather than a width baked in at build time.
+  const tile = DENSITY[useAppearance().density].tile
   const progress = data.progressPct ?? 0
   const showBar = showProgress && progress > 0
 
@@ -18,11 +23,11 @@ export function PosterTile({
       <button
         type="button"
         aria-label={`${data.title}, ${data.service}`}
-        className={`group relative block w-[248px] overflow-hidden rounded-[4px] border-[3px] border-transparent text-left transition duration-200 ease-out hover:scale-[1.06] hover:border-white/85 focus-visible:scale-[1.06] focus-visible:border-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:scale-100 ${TILE}`}
+        className="group relative block w-[var(--tile-w)] overflow-hidden border-[3px] border-transparent text-left transition duration-200 ease-out hover:scale-[1.06] hover:border-white/85 focus-visible:scale-[1.06] focus-visible:border-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:scale-100 surface-tile"
       >
         <KeyArt
           id={data.id}
-          sizes="250px"
+          sizes={`${tile}px`}
           tint={data.art[0]}
           className="block aspect-video w-full object-cover"
         />

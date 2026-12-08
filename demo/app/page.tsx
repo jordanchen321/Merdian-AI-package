@@ -8,6 +8,12 @@ import { GenerativeSurface, type SurfaceAction } from '@/components/GenerativeSu
 import { PipelineInspector } from '@/components/PipelineInspector'
 import { SideNav } from '@/components/SideNav'
 import { createTurn, requestUi, responseOf, type ClientTiming, type Turn } from '@/components/turn'
+import {
+  AppearanceProvider,
+  DEFAULT_APPEARANCE,
+  appearanceVars,
+  type Appearance,
+} from '@/pipeline/appearance'
 import type { ScreenId } from '@/pipeline/screens'
 
 import {
@@ -29,6 +35,7 @@ export default function Page() {
   const [inspectorOpen, setInspectorOpen] = useState(false)
   const [screen, setScreen] = useState<ScreenId>('browse')
   const [searchSeq, setSearchSeq] = useState(0)
+  const [appearance, setAppearance] = useState<Appearance>(DEFAULT_APPEARANCE)
 
   const busy = turns.some((turn) => turn.outcome.kind === 'pending')
   const activeTurn = turns.find((turn) => turn.id === activeTurnId) ?? null
@@ -66,7 +73,8 @@ export default function Page() {
   }
 
   return (
-    <main className="flex h-screen min-h-0 overflow-hidden">
+    <AppearanceProvider appearance={appearance}>
+      <main style={appearanceVars(appearance)} className="flex h-screen min-h-0 overflow-hidden bg-bg">
       <div className="flex min-h-0 min-w-0 flex-1">
         <SideNav
           appName={dataset.app.name}
@@ -151,6 +159,7 @@ export default function Page() {
           />
         )}
       </div>
-    </main>
+      </main>
+    </AppearanceProvider>
   )
 }

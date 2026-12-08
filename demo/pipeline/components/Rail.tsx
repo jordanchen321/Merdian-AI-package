@@ -68,7 +68,7 @@ export function Rail({
             onScroll={measure}
             // px-1 leaves room for the hover ring; scroll-px-1 tells snapping to ignore it, so a
             // row at rest reports scrollLeft 0 and the left arrow stays away.
-            className="no-scrollbar -mx-1 flex snap-x scroll-px-1 gap-[10px] overflow-x-auto px-1 pb-6 pt-2"
+            className="no-scrollbar -mx-1 flex snap-x scroll-px-1 gap-[var(--rail-gap)] overflow-x-auto px-1 pb-6 pt-2"
           >
             {data.map((title) => (
               <PosterTile key={title.id} data={title} showProgress={showProgress} />
