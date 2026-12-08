@@ -1,7 +1,10 @@
-'use client'
+import type { CSSProperties } from 'react'
 
-import { createContext, useContext, type CSSProperties, type ReactNode } from 'react'
-
+// Plain data, deliberately not a client module. The route handler reads THEMES and DENSITY
+// to build the tool schemas, and a 'use client' module handed to the server resolves to
+// client references rather than these tables: the enums come back empty and every valid
+// mode is rejected. The React context that consumes this lives in appearanceContext.tsx.
+//
 // What the assistant is allowed to change about how the app looks. Every field here is a
 // closed set or a colour, because a tool call has to be checkable before it reaches the
 // DOM: an open-ended "style" string would be a hole straight through the validator.
@@ -110,20 +113,4 @@ export function appearanceVars(appearance: Appearance): CSSProperties {
     '--radius-tile': `${corners.tile}px`,
     '--radius-card': `${corners.card}px`,
   } as CSSProperties
-}
-
-const AppearanceContext = createContext<Appearance>(DEFAULT_APPEARANCE)
-
-export function useAppearance(): Appearance {
-  return useContext(AppearanceContext)
-}
-
-export function AppearanceProvider({
-  appearance,
-  children,
-}: {
-  appearance: Appearance
-  children: ReactNode
-}) {
-  return <AppearanceContext.Provider value={appearance}>{children}</AppearanceContext.Provider>
 }

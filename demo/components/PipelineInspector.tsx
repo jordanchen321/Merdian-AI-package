@@ -101,15 +101,34 @@ export function PipelineInspector({ turn, busy, onClose, onSendBrokenTree }: Pip
               })}
             </div>
           )}
+          {response !== null && response.calls.length > 0 && (
+            <ol className="m-0 mt-3 list-none space-y-1 p-0">
+              {response.calls.map((call, index) => (
+                <li
+                  key={`${call.name}-${index}`}
+                  className="flex items-baseline gap-2 rounded-md border border-border bg-bg px-2 py-1.5 text-[11px]"
+                >
+                  <span className={call.ok ? 'text-positive' : 'text-warning'}>
+                    {call.ok ? 'applied' : 'rejected'}
+                  </span>
+                  <code className="text-foreground">{call.name}</code>
+                  <span className="min-w-0 flex-1 truncate text-muted" title={call.detail}>
+                    {call.detail}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
           {response?.repaired && (
             <p className="m-0 mt-3 rounded-md border border-border bg-bg px-2 py-1.5 text-[11px] text-muted">
-              The first tree failed validation. A repair call with these issues produced the tree on screen.
+              A call was rejected, went back as a tool result, and the assistant called again with
+              arguments that fit.
             </p>
           )}
         </div>
 
         <div className="min-h-0 px-5 py-3">
-          <JsonBlock value={response?.rawJson ?? null} label="Model JSON" />
+          <JsonBlock value={response?.rawJson ?? null} label="Tool calls Claude made" />
         </div>
       </div>
     </section>

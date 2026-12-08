@@ -8,12 +8,14 @@ import { fetchModelReadiness, type ModelReadiness } from './turn'
 import { stageReports, type Turn } from './turn'
 import { CHIP, FOCUS_RING } from './ui'
 
+// Each preset reaches for a different tool, so clicking through them shows the whole
+// vocabulary: rows, a hero, a theme, a density, and the one that puts it all back.
 const PRESETS = [
-  'Find me something to watch tonight',
+  'I have 40 minutes and want something funny',
   'Something for a 7 year old',
   "What's live in sport right now?",
-  'Where is playback failing?',
-  'Which titles drove the most signups?',
+  'Make it warmer and more cinematic',
+  'Put everything back',
 ]
 
 type ChatDockProps = {
@@ -67,8 +69,8 @@ export function ChatDock({ turns, activeTurnId, busy, onSubmit, onSelectTurn, fo
           Ask Meridian
         </h2>
         <p className="m-0 mt-1 text-xs text-muted">
-          Ask for something to watch. The answer comes back as a component tree and renders on the
-          left.
+          Ask for something to watch, or for the app to look different. Claude changes Meridian+
+          on the left rather than answering here.
         </p>
       </header>
 
@@ -102,16 +104,17 @@ export function ChatDock({ turns, activeTurnId, busy, onSubmit, onSelectTurn, fo
             </p>
             <ol className="m-0 list-none space-y-2 rounded-lg border border-white/5 bg-surface/60 p-3 text-[11px] leading-relaxed text-muted">
               <li>
-                <span className="text-foreground">1.</span> Your question goes to Claude with a
-                skills file describing every component and every data path.
+                <span className="text-foreground">1.</span> Your request goes to Claude with five
+                tools, every title in the catalog and every data path that exists.
               </li>
               <li>
-                <span className="text-foreground">2.</span> Claude answers with a JSON tree. It is
-                validated for shape, for props, and for whether each path resolves.
+                <span className="text-foreground">2.</span> Claude calls the tools. Each call is
+                checked against the schema it was handed, and a bad one is sent back for another
+                try.
               </li>
               <li>
-                <span className="text-foreground">3.</span> The renderer picks a component per node
-                and the screen on the left is rebuilt.
+                <span className="text-foreground">3.</span> The calls rebuild the home screen as a
+                node tree, which is validated and rendered like any other.
               </li>
             </ol>
           </div>
@@ -194,7 +197,7 @@ export function ChatDock({ turns, activeTurnId, busy, onSubmit, onSelectTurn, fo
 }
 
 function assistantLine(turn: Turn): string {
-  if (turn.outcome.kind === 'pending') return 'Building a view…'
+  if (turn.outcome.kind === 'pending') return 'Changing the app…'
   if (turn.outcome.kind === 'failed') return turn.outcome.message
   return turn.outcome.response.assistantMessage
 }

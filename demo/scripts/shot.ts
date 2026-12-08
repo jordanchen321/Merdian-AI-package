@@ -19,7 +19,7 @@ async function main() {
   if (prompt) {
     await page.getByRole('textbox', { name: /ask/i }).fill(prompt)
     await page.keyboard.press('Enter')
-    await page.getByText('Building a view…').waitFor({ state: 'detached', timeout: 90_000 })
+    await page.getByText('Changing the app…').waitFor({ state: 'detached', timeout: 90_000 })
     await page.waitForTimeout(600)
     await page.screenshot({ path: `${OUT}/02-answer.png`, fullPage: false })
 

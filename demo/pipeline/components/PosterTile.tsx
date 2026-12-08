@@ -1,6 +1,7 @@
 'use client'
 
-import { DENSITY, useAppearance } from '../appearance'
+import { DENSITY } from '../appearance'
+import { useAppearance } from '../appearanceContext'
 import type { CatalogTitle } from '../data/catalog'
 
 import { KeyArt } from './KeyArt'

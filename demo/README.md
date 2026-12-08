@@ -1,8 +1,10 @@
 # Generative UI demo
 
-A streaming home screen that is rendered from a component registry, plus a chat assistant that
-generates a new screen for that same registry. Built as interview preparation for a Disney
-Entertainment and ESPN Product and Technology software engineering internship.
+A streaming app whose assistant changes the app. You ask for something short and funny and the
+rows rebuild around it; you ask for something warmer and the whole thing repaints. Claude does not
+write the screen and does not answer in the chat panel: it is given tools and calls them, and
+Meridian+ changes. Built as interview preparation for a Disney Entertainment and ESPN Product and
+Technology software engineering internship.
 
 The catalog in this demo is synthetic. The project is unaffiliated with any company.
 
@@ -12,15 +14,18 @@ Streaming home screens are usually server driven. The client ships a registry of
 server decides which ones appear, in what order, with which data. The client never needs a release
 to change the screen. This demo implements that loop with a model in the server's place.
 
-The browse screen and an assistant answer travel the same path. Only the source of the tree differs.
+The browse screen and an assistant answer travel the same path. Only the source of the tree
+differs: one is a default, the other is derived from the tools Claude called.
 
 ## The pipeline
 
 | Step | Where it lives |
 | --- | --- |
 | Request typed in the chat panel | [components/ChatDock.tsx](components/ChatDock.tsx) |
-| Request plus the skills file sent to Claude | [pipeline/claude.ts](pipeline/claude.ts), [pipeline/skills/](pipeline/skills/) |
-| Claude answers with a JSON tree | [pipeline/generateUiTree.ts](pipeline/generateUiTree.ts) |
+| Request, the catalogs and five tool schemas sent to Claude | [pipeline/claude.ts](pipeline/claude.ts), [pipeline/skills/](pipeline/skills/) |
+| Claude answers by calling tools | [pipeline/tools/tools.ts](pipeline/tools/tools.ts) |
+| Each call checked against the schema Claude was handed | [pipeline/tools/applyToolCalls.ts](pipeline/tools/applyToolCalls.ts) |
+| The calls become app state, and the state becomes a tree | [pipeline/tools/appState.ts](pipeline/tools/appState.ts) |
 | Tree validated for formatting and for content | [pipeline/validate.ts](pipeline/validate.ts) |
 | A component chosen per node from the registry | [pipeline/registry.tsx](pipeline/registry.tsx) |
 | Each node's binding followed to the real data | [pipeline/resolveDataPath.ts](pipeline/resolveDataPath.ts) |
@@ -35,8 +40,29 @@ Validation runs three passes and reports every issue with the node it came from.
 3. Binding. Every binding resolved against the dataset, then the resolved value through the
    component's data schema. A hero pointed at a playback table fails here.
 
-A tree that fails validation is never rendered. For a tree that came from Claude, the issues go back
-to the model in one repair call.
+A tree that fails validation is never rendered.
+
+## The tools
+
+| Tool | What it changes |
+| --- | --- |
+| `set_theme` | The palette and the accent colour |
+| `set_density` | Tile size, the air between rows, how rounded things are |
+| `set_rows` | Which rows the home screen has, in order, and what is in them |
+| `set_hero` | The billboard at the top, or no billboard |
+| `reset_app` | Everything, back to how it started |
+
+The JSON Schema Claude is handed is derived from the zod schema that checks its answer
+([pipeline/tools/jsonSchema.ts](pipeline/tools/jsonSchema.ts)), so the two cannot drift. Writing
+both by hand is two sources of truth, and the drift only shows up as a rejected call.
+
+The loop runs twice, which is what the Messages API wants anyway: every `tool_use` gets a
+`tool_result` back, a rejected one carrying the reason. That is how the assistant gets to say what
+it did in its own words, and how it corrects itself without a separate repair path.
+
+A row names its titles with a `dataPath` into the dataset or a `pick` of catalog ids. `pick` is what
+lets the assistant build a row that exists nowhere in the data, which is the whole point of
+generating the screen rather than serving a fixed one.
 
 ## Run it
 

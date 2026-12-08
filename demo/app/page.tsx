@@ -8,12 +8,8 @@ import { GenerativeSurface, type SurfaceAction } from '@/components/GenerativeSu
 import { PipelineInspector } from '@/components/PipelineInspector'
 import { SideNav } from '@/components/SideNav'
 import { createTurn, requestUi, responseOf, type ClientTiming, type Turn } from '@/components/turn'
-import {
-  AppearanceProvider,
-  DEFAULT_APPEARANCE,
-  appearanceVars,
-  type Appearance,
-} from '@/pipeline/appearance'
+import { DEFAULT_APPEARANCE, appearanceVars, type Appearance } from '@/pipeline/appearance'
+import { AppearanceProvider } from '@/pipeline/appearanceContext'
 import type { ScreenId } from '@/pipeline/screens'
 
 import {
@@ -107,7 +103,7 @@ export default function Page() {
                   className={`pointer-events-auto ${OVERLAY_BUTTON}`}
                 >
                   <ArrowLeft className="h-3 w-3" />
-                  Back to browse
+                  Back to the home screen
                 </button>
               )}
 
@@ -120,7 +116,7 @@ export default function Page() {
                         : 'border-white/20 bg-[#04070f]/70 text-white/70'
                     }`}
                   >
-                    {source === 'claude' ? 'tree from Claude' : 'tree from offline mock'}
+                    {source === 'claude' ? 'tools called by Claude' : 'tools from the offline planner'}
                   </span>
                 )}
                 <button type="button" onClick={advance} className={OVERLAY_BUTTON}>

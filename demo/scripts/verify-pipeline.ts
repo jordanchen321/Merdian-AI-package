@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import * as React from 'react'
@@ -60,6 +60,7 @@ const CHECKS: readonly (readonly [string, Check])[] = [
   ['every offline turn applies, rebuilds and renders', checkMockTurns],
   ['calls built to fail are caught, each at its own call', checkBrokenCalls],
   ['the schema Claude is given matches the one that checks it', checkToolSchemas],
+  ['nothing the route handler reads is a client module', checkServerModules],
   ['resolveDataPath walks keys, indices and misses', checkResolveDataPath],
   ['pick composes a rail from catalog ids, and bad picks fail', checkPick],
   ['every registry component validates and renders', checkEveryComponent],
@@ -189,6 +190,62 @@ function checkToolSchemas(): string | null {
     return `set_theme offers ${modes.join(', ')} but the themes are ${Object.keys(THEMES).join(', ')}`
   }
   return null
+}
+
+// A 'use client' module handed to the server resolves to client references, not to the
+// values it exports. Rendering a client component from the server is the normal pattern
+// and fine; reading a table out of one is not. The tool schemas read THEMES and DENSITY at
+// module scope, and when those sat in a client module the enums came back empty and every
+// valid theme was rejected at runtime, while this script, which has no RSC boundary, kept
+// passing. So: the modules that build and apply tool calls must all be plain modules.
+function checkServerModules(): string | null {
+  const seen = new Set<string>()
+  const queue = ['pipeline/tools/tools.ts', 'pipeline/tools/appState.ts', 'pipeline/tools/applyToolCalls.ts']
+
+  while (queue.length > 0) {
+    const relative = queue.pop() as string
+    if (seen.has(relative)) continue
+    seen.add(relative)
+
+    const full = join(process.cwd(), relative)
+    let source: string
+    try {
+      source = readFileSync(full, 'utf8')
+    } catch {
+      continue
+    }
+
+    if (/^\s*['"]use client['"]/.test(source)) {
+      return `${relative} is a client module, and the route handler reads it`
+    }
+
+    // `import type` is erased before the code runs, so it cannot pull a client module in.
+    const runtime = source.replace(/^import type [^;]*?from '[^']+'/gms, '')
+
+    const dir = relative.slice(0, relative.lastIndexOf('/'))
+    for (const hit of runtime.matchAll(/from '(\.[^']+)'/g)) {
+      const target = hit[1] as string
+      for (const ext of ['.ts', '.tsx', '/index.ts']) {
+        const candidate = normalise(`${dir}/${target}${ext}`)
+        if (existsSync(join(process.cwd(), candidate))) {
+          queue.push(candidate)
+          break
+        }
+      }
+    }
+  }
+
+  return seen.size < 4 ? `only walked ${seen.size} modules, so the scan found nothing` : null
+}
+
+function normalise(path: string): string {
+  const parts: string[] = []
+  for (const piece of path.split('/')) {
+    if (piece === '.' || piece === '') continue
+    if (piece === '..') parts.pop()
+    else parts.push(piece)
+  }
+  return parts.join('/')
 }
 
 function checkResolveDataPath(): string | null {
