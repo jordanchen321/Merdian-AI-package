@@ -1,7 +1,8 @@
 import { ChevronRight, Play, Plus } from 'lucide-react'
 
-import { artwork } from '../data/artwork'
 import type { CatalogTitle } from '../data/catalog'
+
+import { KeyArt } from './KeyArt'
 
 export function Hero({
   eyebrow,
@@ -18,11 +19,10 @@ export function Hero({
       className="relative -mx-6 h-[62vh] min-h-[420px] overflow-hidden"
       aria-label={`Featured: ${data.title}`}
     >
-      <img
-        src={artwork[data.id]?.backdrop ?? `/art/${data.id}.jpg`}
-        alt=""
-        width={1600}
-        height={900}
+      <KeyArt
+        id={data.id}
+        sizes="100vw"
+        priority
         className="absolute inset-0 h-full w-full object-cover"
       />
       <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#04070f] via-[#04070f]/45 to-transparent" />

@@ -1,5 +1,6 @@
-import { artwork } from '../data/artwork'
 import type { CatalogTitle } from '../data/catalog'
+
+import { KeyArt } from './KeyArt'
 
 type CompareProps = {
   label?: string
@@ -27,13 +28,10 @@ export function Compare({ label, data }: CompareProps) {
             key={title.id}
             className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-surface"
           >
-            <img
-              src={artwork[title.id]?.backdrop ?? `/art/${title.id}.jpg`}
-              alt=""
-              width={1600}
-              height={900}
-              loading="lazy"
-              style={{ backgroundColor: title.art[0] }}
+            <KeyArt
+              id={title.id}
+              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+              tint={title.art[0]}
               className="block aspect-video w-full object-cover"
             />
 

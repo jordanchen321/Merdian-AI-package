@@ -1,5 +1,6 @@
-import { artwork } from '../data/artwork'
 import type { CatalogTitle } from '../data/catalog'
+
+import { KeyArt } from './KeyArt'
 
 export function PosterTile({
   showProgress = false,
@@ -18,13 +19,10 @@ export function PosterTile({
         aria-label={`${data.title}, ${data.service}`}
         className="group relative block w-[248px] overflow-hidden rounded-[4px] border-[3px] border-transparent text-left shadow-[0_6px_18px_rgba(0,0,0,0.5)] transition duration-200 ease-out hover:scale-[1.06] hover:border-white/85 focus-visible:scale-[1.06] focus-visible:border-white focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:scale-100"
       >
-        <img
-          src={artwork[data.id]?.backdrop ?? `/art/${data.id}.jpg`}
-          alt=""
-          width={1600}
-          height={900}
-          loading="lazy"
-          style={{ backgroundColor: data.art[0] }}
+        <KeyArt
+          id={data.id}
+          sizes="250px"
+          tint={data.art[0]}
           className="block aspect-video w-full object-cover"
         />
 

@@ -1,7 +1,8 @@
 import { ChevronRight, Play } from 'lucide-react'
 
-import { artwork } from '../data/artwork'
 import type { CatalogTitle } from '../data/catalog'
+
+import { KeyArt } from './KeyArt'
 
 type SpotlightProps = {
   reason?: string
@@ -13,13 +14,10 @@ export function Spotlight({ reason, ctaLabel = 'Play', data }: SpotlightProps) {
   return (
     <article className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-surface sm:flex-row">
       <div className="relative w-full shrink-0 sm:w-[46%]">
-        <img
-          src={artwork[data.id]?.backdrop ?? `/art/${data.id}.jpg`}
-          alt=""
-          width={1600}
-          height={900}
-          loading="lazy"
-          style={{ backgroundColor: data.art[0] }}
+        <KeyArt
+          id={data.id}
+          sizes="(min-width: 640px) 46vw, 100vw"
+          tint={data.art[0]}
           className="block aspect-video h-full w-full object-cover"
         />
         <span
