@@ -24,16 +24,16 @@ The browse screen and an assistant answer travel the same path. Only the source 
 | Claude answers with a JSON tree | [pipeline/generateUiTree.ts](pipeline/generateUiTree.ts) |
 | Tree validated for formatting and for content | [pipeline/validate.ts](pipeline/validate.ts) |
 | A component chosen per node from the registry | [pipeline/registry.tsx](pipeline/registry.tsx) |
-| Each node's dataPath followed to the real data | [pipeline/resolveDataPath.ts](pipeline/resolveDataPath.ts) |
+| Each node's binding followed to the real data | [pipeline/resolveDataPath.ts](pipeline/resolveDataPath.ts) |
 | A React element tree returned | [pipeline/render.tsx](pipeline/render.tsx) |
 | React diffs it and writes only what changed | the Telemetry tick control on the page |
 
 Validation runs three passes and reports every issue with the node it came from.
 
 1. Shape. The envelope and the recursive node skeleton. A node's component must exist in the
-   registry, a layout node may hold children, a data node must carry a dataPath.
+   registry, a layout node may hold children, a data node must name its data exactly once.
 2. Props. The node's props through that component's own zod schema.
-3. Binding. Every dataPath resolved against the dataset, then the resolved value through the
+3. Binding. Every binding resolved against the dataset, then the resolved value through the
    component's data schema. A hero pointed at a playback table fails here.
 
 A tree that fails validation is never rendered. For a tree that came from Claude, the issues go back
@@ -58,9 +58,9 @@ mock. To use the real model, copy `.env.local.example` to `.env.local` and set `
 npm run verify
 ```
 
-Seven checks covering tree validation, the three validation passes, path resolution, the generated
-skills prompt, the Claude request body with no network call, and the repair round trip. It prints
-one line per check and exits non-zero on a failure.
+Eight checks covering tree validation, the three validation passes, path resolution, pick binding,
+the generated skills prompt, the Claude request body with no network call, and the repair round
+trip. It prints one line per check and exits non-zero on a failure.
 
 ## Things worth looking at
 
@@ -68,6 +68,12 @@ The registry is one table. Each entry holds the component, its props schema, its
 the line the model reads about when to use it. Adding a component teaches the model about it and
 extends the validator in the same edit, because the skills prompt and both validation passes are
 generated from that table.
+
+A data node binds one of two ways. A `dataPath` walks the dataset to a value that is already
+there. A `pick` names catalog title ids and composes a row that exists nowhere in the data, which
+is what lets an answer be specific to the request rather than a reshuffle of the precomputed rails.
+Both go through `resolveBinding`, the one door the validator and the renderer share, so what
+validates is what renders.
 
 The dataPath catalog in the prompt is generated from the dataset by
 [pipeline/describeDataset.ts](pipeline/describeDataset.ts), so the model is told the paths that exist
